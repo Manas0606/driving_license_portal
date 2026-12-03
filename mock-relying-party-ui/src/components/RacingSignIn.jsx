@@ -35,6 +35,7 @@ export default function RacingSignIn(){
   <div className="racing-signin-media" aria-hidden="true">
    {!reduced&&!failed&&<video ref={video} muted loop playsInline autoPlay preload="auto" poster={poster} src={clip} onError={()=>{console.warn('DriveNext approved racing clip unavailable; showing its poster.');setFailed(true);}}/>}
   </div>
+  {!reduced&&<div className="racing-signin-speed" aria-hidden="true"><i/><i/><i/></div>}
   <div className="racing-signin-shade" aria-hidden="true"/>
   <div className="racing-signin-copy" role="status" aria-live="polite">
    <div className="racing-signin-kicker">{t('SECURE ACCESS')}<span aria-hidden="true"/></div>

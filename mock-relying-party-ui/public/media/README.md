@@ -11,7 +11,7 @@ The welcome sequence plays once per tab session (sessionStorage), with a word-by
 
 ## Approved sign-in artwork (local asset pack)
 
-The callback loading screen uses the user-approved original black/lime racing illustration, not the existing Pexels racing clip. Its header and baked-in labels were excluded so the portal renders real accessible HTML text. The six-second silent clip is a 1672 x 836, 24 fps camera-motion animation with local lighting variation, not native 4K/IMAX, real motorsport footage or a real-time 3D model. Install the supplied local media pack by extracting it at the repository root (preserving paths). Required files:
+The callback loading screen uses the user-approved original black/lime racing illustration, not the existing Pexels racing clip. Its header and baked-in labels were excluded so the portal renders real accessible HTML text. The six-second silent clip is a 1920 x 960, 30 fps camera-motion animation derived from the 1672 x 837 source artwork, with animated track reflections added in CSS, not native 4K/IMAX, real motorsport footage or a real-time 3D model. Install the supplied local media pack by extracting it at the repository root (preserving paths). Required files:
 
 - `mock-relying-party-ui/public/media/racing-signin-loop.mp4`
 - `mock-relying-party-ui/public/media/racing-signin-poster.webp`
