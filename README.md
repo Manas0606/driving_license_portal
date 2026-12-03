@@ -30,6 +30,17 @@ npm start
 
 Open http://localhost:8080. Connectivity diagnostics: http://localhost:8080/api/health?probe=1. Optional Docker: `docker compose up --build` (container networking must also reach the identity provider).
 
+### Local testing on port 8081
+
+For the cinematic portal on Windows, use `npm run dev:local` from the repository root. It rebuilds the UI before starting Express, sets the local port and portal origin to `http://localhost:8081`, and automatically uses `secrets/client.jwk` if it exists and no explicit signing key is configured. Existing client ID, inline private JWK, and other provider settings in `.env` are retained. Register the exact callback `http://localhost:8081/api/auth/callback` for that client. Use the existing matching private key; generating a new key does not work until its public key is registered. Never commit private keys.
+
+```cmd
+npm install
+npm run dev:local
+```
+
+Open http://localhost:8081 and hard-refresh if an older build is cached. Check http://localhost:8081/api/auth/me for `configured: true` (the backend configuration flag) and http://localhost:8081/api/health?probe=1 for provider connectivity. If a key is missing, restore the registered key; the local command does not bypass authentication. The regular `npm start`, Docker and deployment settings are unchanged.
+
 ## Change claims without changing JavaScript
 
 Edit `mock-relying-party-ui/public/profile-config.json`. Add an entry such as `{"claim":"nationality","label":"Nationality","essential":false}`. `request:false` means only display if returned via scope; `aliases` lists alternative response keys; `type` may be text, address or picture. Claims are requested and returned/displayed from this configuration, not an unrestricted dump of the UserInfo payload. Protocol fields and tokens are excluded. For security and privacy, add only approved claims required by the application. Existing default photo and demographic fields are retained.
