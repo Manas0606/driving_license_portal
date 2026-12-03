@@ -3,7 +3,8 @@ import {useTranslation} from 'react-i18next';
 import './RacingSignIn.css';
 
 const motionQuery='(prefers-reduced-motion: reduce)';
-const poster='/media/racing-poster.jpg';
+const poster='/media/racing-signin-poster.webp';
+const clip='/media/racing-signin-loop.mp4';
 
 export default function RacingSignIn(){
  const {t}=useTranslation();
@@ -32,15 +33,13 @@ export default function RacingSignIn(){
  },[reduced,failed]);
  return <section className="racing-signin" aria-busy="true" aria-labelledby="racing-signin-heading">
   <div className="racing-signin-media" aria-hidden="true">
-   {!reduced&&!failed&&<video ref={video} muted loop playsInline autoPlay preload="auto" poster={poster} onError={()=>setFailed(true)}>
-    <source src="/media/racing.mp4" type="video/mp4"/>
-   </video>}
+   {!reduced&&!failed&&<video ref={video} muted loop playsInline autoPlay preload="auto" poster={poster} src={clip} onError={()=>{console.warn('DriveNext approved racing clip unavailable; showing its poster.');setFailed(true);}}/>}
   </div>
   <div className="racing-signin-shade" aria-hidden="true"/>
   <div className="racing-signin-copy" role="status" aria-live="polite">
    <div className="racing-signin-kicker">{t('SECURE ACCESS')}<span aria-hidden="true"/></div>
    <h2 id="racing-signin-heading">{t('Completing secure sign-in…')}</h2>
-   <p>{t('Please keep this page open.')}</p>
+   <p>{t('Verifying your identity')}</p>
    <div className="racing-signin-track" aria-hidden="true"><span/></div>
   </div>
  </section>;

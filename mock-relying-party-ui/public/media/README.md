@@ -8,3 +8,12 @@
 Footage is real motorsport footage. The website does not claim IMAX certification or native 4K video. Images, video, fonts, and poster fallbacks are served locally under the existing content-security policy.
 
 The welcome sequence plays once per tab session (sessionStorage), with a word-by-word title and a four-second hold. Reduced-motion preferences skip the intro and pause video. Playback is automatic with no visible pause control. Hidden tabs pause video. Blocked autoplay retains the poster.
+
+## Approved sign-in artwork (local asset pack)
+
+The callback loading screen uses the user-approved original black/lime racing illustration, not the existing Pexels racing clip. Its header and baked-in labels were excluded so the portal renders real accessible HTML text. The six-second silent clip is a 1672 x 836, 24 fps camera-motion animation with local lighting variation, not native 4K/IMAX, real motorsport footage or a real-time 3D model. Install the supplied local media pack by extracting it at the repository root (preserving paths). Required files:
+
+- `mock-relying-party-ui/public/media/racing-signin-loop.mp4`
+- `mock-relying-party-ui/public/media/racing-signin-poster.webp`
+
+If the clip fails to play, the same artwork remains as the static poster. No substitute stock footage is used on this screen. The existing homepage racing assets remain unchanged. The loader disappears as soon as the real callback completes; the animated streak is indeterminate, not a fabricated completion percentage. No authentication changes are needed. The pack is separate from the code commit because binary file upload is not available in this editing workflow; install it before building and commit both assets locally if they should be available to other checkouts.
