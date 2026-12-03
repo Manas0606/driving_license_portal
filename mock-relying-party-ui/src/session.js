@@ -4,13 +4,19 @@ const APPLICATIONS='drivenext.demo.applications';
 const get=(key)=>{try{return JSON.parse(sessionStorage.getItem(key)||'null');}catch{return null;}};
 const set=(key,value)=>sessionStorage.setItem(key,JSON.stringify(value));
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
-export function startTransaction(){
-  const tx={state:random(),nonce:random(),verifier:random(),expiresAt:Date.now()+600000};
+// Prepare SDK parameters without starting or overwriting an active browser transaction.
+export function prepareTransaction(){
+  return {state:random(),nonce:random(),verifier:random()};
+}
+export function startTransaction(prepared=prepareTransaction()){
+  const tx={...prepared,expiresAt:Date.now()+600000};
   set(TX,tx);return tx;
 }
 export function consumeTransaction(state){
   const tx=get(TX);sessionStorage.removeItem(TX);
-  if(!tx||tx.state!==state||Date.now()>=tx.expiresAt)throw new Error('Invalid or expired sign-in request. Please sign in again.');
+  if(!tx)throw new Error('Sign-in transaction not found in this browser tab. Start a new sign-in in the same tab.');
+  if(!state||tx.state!==state)throw new Error('Sign-in state does not match. Start a new sign-in in the same tab.');
+  if(Date.now()>=tx.expiresAt)throw new Error('Sign-in request expired. Please sign in again.');
   return tx;
 }
 export function clearSession(){memoryProfile=null;for(const key of [TX,PROFILE,APPLICATIONS])sessionStorage.removeItem(key);}
