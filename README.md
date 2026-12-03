@@ -30,16 +30,16 @@ npm start
 
 Open http://localhost:8080. Connectivity diagnostics: http://localhost:8080/api/health?probe=1. Optional Docker: `docker compose up --build` (container networking must also reach the identity provider).
 
-### Local testing on port 8081
+### Local testing on port 8080
 
-For the cinematic portal on Windows, use `npm run dev:local` from the repository root. It rebuilds the UI before starting Express, sets the local port and portal origin to `http://localhost:8081`, and automatically uses `secrets/client.jwk` if it exists and no explicit signing key is configured. Existing client ID, inline private JWK, and other provider settings in `.env` are retained. Register the exact callback `http://localhost:8081/api/auth/callback` for that client. Use the existing matching private key; generating a new key does not work until its public key is registered. Never commit private keys.
+For the cinematic portal on Windows, use `npm run dev:local` from the repository root. It rebuilds the UI before starting Express, sets the local port and portal origin to `http://localhost:8080`, and automatically uses `secrets/client.jwk` if it exists and no explicit signing key is configured. Existing client ID, inline private JWK, and other provider settings in `.env` are retained. Register the exact callback `http://localhost:8080/api/auth/callback` for that client. Use the existing matching private key; generating a new key does not work until its public key is registered. Never commit private keys.
 
 ```cmd
 npm install
 npm run dev:local
 ```
 
-Open http://localhost:8081 and hard-refresh if an older build is cached. Check http://localhost:8081/api/auth/me for `configured: true` (the backend configuration flag) and http://localhost:8081/api/health?probe=1 for provider connectivity. If a key is missing, restore the registered key; the local command does not bypass authentication. The regular `npm start`, Docker and deployment settings are unchanged.
+Open http://localhost:8080 and hard-refresh if an older build is cached. Check http://localhost:8080/api/auth/me for `configured: true` (the backend configuration flag) and http://localhost:8080/api/health?probe=1 for provider connectivity. If a key is missing, restore the registered key; the local command does not bypass authentication. The regular `npm start`, Docker and deployment settings are unchanged.
 
 ## Change claims without changing JavaScript
 
