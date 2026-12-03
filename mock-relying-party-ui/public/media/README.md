@@ -7,4 +7,4 @@
 
 Footage is real motorsport footage. The website does not claim IMAX certification or native 4K video. Images, video, fonts, and poster fallbacks are served locally under the existing content-security policy.
 
-The welcome sequence plays once per tab session (sessionStorage), with a word-by-word title and a four-second hold. Reduced-motion preferences skip the intro and pause video. Playback controls remain available, and hidden tabs pause video. Blocked autoplay retains the poster and allows manual playback.
+The welcome sequence plays once per tab session (sessionStorage), with a word-by-word title and a four-second hold. Reduced-motion preferences skip the intro and pause video. Playback is automatic with no visible pause control. Hidden tabs pause video. Blocked autoplay retains the poster.

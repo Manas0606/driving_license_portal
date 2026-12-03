@@ -8,7 +8,6 @@ export default function RacingWorld({subdued=false}){
  const video=useRef(null);
  const [intro,setIntro]=useState(()=>!subdued&&firstVisit());
  const [paused,setPaused]=useState(reduced);
- const [failed,setFailed]=useState(false);
  useEffect(()=>{
   if(!intro)return;
   try{sessionStorage.setItem(INTRO_KEY,'seen');}catch{}
@@ -27,7 +26,7 @@ export default function RacingWorld({subdued=false}){
   return()=>document.removeEventListener('visibilitychange',sync);
  },[paused]);
  return <><div className={'cinema-background'+(subdued?' cinema-subdued':'')} aria-hidden="true"><div className="cinema-aura"/><div className="cinema-grid"/></div>
- {!subdued&&<><div className={'cinema-film'+(intro?' cinema-opening':'')} aria-hidden="true"><video ref={video} muted loop playsInline preload="metadata" poster="/media/racing-poster.jpg" onError={()=>{setFailed(true);setPaused(true);}}><source src="/media/racing.mp4" type="video/mp4"/></video><div className="film-shade"/><div className="film-grain"/></div><button className="motion-toggle" disabled={failed} aria-pressed={paused} onClick={()=>{setPaused(!paused);setIntro(false);}}>{failed?'Still image mode':paused?'Play racing film':'Pause racing film'}</button></>}
+ {!subdued&&<><div className={'cinema-film'+(intro?' cinema-opening':'')} aria-hidden="true"><video ref={video} muted loop playsInline preload="metadata" poster="/media/racing-poster.jpg" onError={()=>{setPaused(true);}}><source src="/media/racing.mp4" type="video/mp4"/></video><div className="film-shade"/><div className="film-grain"/></div></>}
  {intro&&<div className="race-intro"><button className="intro-skip" onClick={()=>setIntro(false)}>Skip intro</button><div className="intro-fire" aria-hidden="true"/><div className="intro-title" role="status" aria-label={words.join(' ')}><span className="intro-kicker" aria-hidden="true">A NEW WORLD OF MOBILITY</span><div aria-hidden="true">{words.map((word,i)=><span className="intro-word" key={word} style={{animationDelay:`${1.4+i*.18}s`}}>{word} </span>)}</div></div><span className="intro-bottom">MOSIP EXPERIENCE CENTER / DRIVENEXT</span></div>}
  </>;
 }
