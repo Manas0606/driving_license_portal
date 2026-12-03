@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react';
 import {useTranslation} from 'react-i18next';
 import {icon} from './icons.js';
 import Login from './components/Login.jsx';
+import RacingSignIn from './components/RacingSignIn.jsx';
 import clientDetails,{requestedClaims} from './constants/clientDetails.js';
 import relyingPartyService from './services/relyingPartyService.js';
 import {languages} from './i18n.js';
@@ -15,7 +16,7 @@ import '@fontsource/space-grotesk/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import './racing.css';
 import RacingWorld,{DepthCard} from './components/RacingWorld.jsx';
-import {LicenceMotion,IgnitionGauge,JourneyMotion,VerificationMotion} from './components/RoyalBackground.jsx';
+import {LicenceMotion,JourneyMotion,VerificationMotion} from './components/RoyalBackground.jsx';
 const services=[
  {id:'NEW',title:'New licence',desc:'Start your journey with a first driving licence application.',icon:'card',color:'cyan'},
  {id:'RENEWAL',title:'Renew licence',desc:'Keep your driving privileges up to date.',icon:'refresh',color:'violet'},
@@ -23,9 +24,9 @@ const services=[
  {id:'LEARNER',title:'Learner permit',desc:'Take the first step towards the open road.',icon:'book',color:'amber'}
 ];
 function Icon({name,cls=''}){return <span className="inline-icon" aria-hidden="true" dangerouslySetInnerHTML={{__html:icon(name,cls)}}/>;}
-function Layout({children,logged=false,cinematic=false}){
+function Layout({children,logged=false,cinematic=false,signInLoading=false}){
  const {t,i18n}=useTranslation();
- return <><RacingWorld subdued={!cinematic}/><header><a className="brand" href="/" aria-label="DriveNext home"><span className="brand-icon"><img src="/logo.png" alt="" width="46" height="46"/></span><span>drive<span className="gradient-text">next.</span><small>DIGITAL MOBILITY</small></span></a><nav aria-label={t('Main navigation')}><a href="#services">{t('Services')}</a><a href="#how">{t('How it works')}</a><select className="language-select" aria-label={t('Language')} value={i18n.language} onChange={e=>i18n.changeLanguage(e.target.value)}>{Object.entries(languages).map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>{logged&&<button className="text-button" onClick={()=>{clearSession();location.assign('/');}}>{t('Sign out')}</button>}</nav></header><main>{children}</main><footer><span>{t('DriveNext · A digital identity demonstration')}</span><span><Icon name="shield"/>{t('Secure digital access')}</span><span>{t('Not an official licensing authority')}</span></footer></>;
+ return <><RacingWorld subdued={!cinematic}/><header><a className="brand" href="/" aria-label="DriveNext home"><span className="brand-icon"><img src="/logo.png" alt="" width="46" height="46"/></span><span>drive<span className="gradient-text">next.</span><small>DIGITAL MOBILITY</small></span></a><nav aria-label={t('Main navigation')}><a href="#services">{t('Services')}</a><a href="#how">{t('How it works')}</a><select className="language-select" aria-label={t('Language')} value={i18n.language} onChange={e=>i18n.changeLanguage(e.target.value)}>{Object.entries(languages).map(([code,label])=><option key={code} value={code}>{label}</option>)}</select>{logged&&<button className="text-button" onClick={()=>{clearSession();location.assign('/');}}>{t('Sign out')}</button>}</nav></header><main className={signInLoading?'sign-in-loading-main':undefined}>{children}</main><footer><span>{t('DriveNext · A digital identity demonstration')}</span><span><Icon name="shield"/>{t('Secure digital access')}</span><span>{t('Not an official licensing authority')}</span></footer></>;
 }
 function ServiceCards({onSelect}){
  const {t}=useTranslation();
@@ -78,7 +79,7 @@ export default function App(){
   fetchUserInfo();
  },[]);
  if(!clientDetails.clientId||!clientDetails.authorizeUri||!clientDetails.redirect_uri_userprofile||!requestedClaims()||new URL(clientDetails.redirect_uri_userprofile).origin!==location.origin)return <Layout><section className="auth-progress">{t('Check the runtime client configuration and registered portal origin.')}</section></Layout>;
- if(view.kind==='loading')return <Layout><section className="auth-progress"><IgnitionGauge/><h2>{t('Completing secure sign-in…')}</h2><p role="status">{t('Please keep this page open.')}</p></section></Layout>;
+ if(view.kind==='loading')return <Layout signInLoading><RacingSignIn/></Layout>;
  if(view.kind==='error')return <Layout><section className="auth-progress"><h2>{t('Sign-in could not be completed')}</h2><p role="alert">{view.message}</p><button className="primary" onClick={()=>location.assign('/')}>{t('Return to sign-in')}</button></section></Layout>;
  if(view.kind==='profile')return <Dashboard profile={view.profile}/>;
  return <Landing/>;
