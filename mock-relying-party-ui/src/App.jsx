@@ -15,8 +15,9 @@ import '@fontsource/space-grotesk/400.css';
 import '@fontsource/space-grotesk/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import './racing.css';
+import './components/DriverProfile.css';
 import RacingWorld,{DepthCard} from './components/RacingWorld.jsx';
-import {LicenceMotion,JourneyMotion,VerificationMotion} from './components/RoyalBackground.jsx';
+import {LicenceMotion,JourneyMotion} from './components/RoyalBackground.jsx';
 const services=[
  {id:'NEW',title:'New licence',desc:'Start your journey with a first driving licence application.',icon:'card',color:'cyan'},
  {id:'RENEWAL',title:'Renew licence',desc:'Keep your driving privileges up to date.',icon:'refresh',color:'violet'},
@@ -45,7 +46,42 @@ function UserProfile({profile}){
  const {t}=useTranslation();
  const photoField=clientDetails.profileFields.find(f=>f.type==='picture');
  const picture=pictureSource(photoField?profile[photoField.claim]:null);
- return <section className="identity-card" aria-label={t('Consented identity details')}><div className="identity-photo">{picture?<img src={picture} alt={t('Your profile photo')}/>:<div className="photo-placeholder"><Icon name="card"/><small>{t('No photo shared')}</small></div>}<VerificationMotion/><span className="identity-pill"><Icon name="shield"/>{t('Identity profile')}</span></div><div className="identity-content"><div className="eyebrow">{t('YOUR PERSONAL INFORMATION')}</div><h2>{t('Driver profile')}</h2><p>{t('Details shared with your consent.')}</p><dl className="profile-fields">{profileFields(profile,clientDetails.profileFields).map(([label,value],index)=><div key={index}><dt>{t(label)}</dt><dd>{value||t('Not shared')}</dd></div>)}</dl></div></section>;
+ const fields=profileFields(profile,clientDetails.profileFields);
+ return <section className="identity-card driver-profile" aria-label={t('Consented identity details')}>
+  <div className="driver-profile-scene" aria-hidden="true">
+   <div className="driver-profile-aura driver-profile-aura-lime"/>
+   <div className="driver-profile-aura driver-profile-aura-violet"/>
+   <div className="driver-profile-grid"/>
+   <div className="driver-profile-lanes"><i/><i/><i/><i/></div>
+   <div className="driver-profile-sweep"/>
+  </div>
+  <aside className="driver-profile-side">
+   <div className="driver-profile-side-label"><Icon name="card"/><span>{t('Digital identity profile')}</span></div>
+   <div className="driver-profile-portrait">
+    <div className="driver-profile-orbit" aria-hidden="true"/>
+    <div className="driver-profile-orbit driver-profile-orbit-outer" aria-hidden="true"/>
+    <div className="driver-profile-photo-frame">
+     {picture?<img src={picture} alt={t('Your profile photo')}/>:<div className="photo-placeholder"><Icon name="card"/><small>{t('No photo shared')}</small></div>}
+    </div>
+    <span className="driver-profile-photo-corner corner-tl" aria-hidden="true"/>
+    <span className="driver-profile-photo-corner corner-br" aria-hidden="true"/>
+   </div>
+   <span className="driver-profile-verified"><span className="driver-profile-verified-icon"><Icon name="shield"/></span>{t('Identity profile')}</span>
+   <div className="driver-profile-side-stripe" aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/><i/></div>
+  </aside>
+  <div className="identity-content driver-profile-content">
+   <div className="driver-profile-header">
+    <div><div className="eyebrow driver-profile-eyebrow"><i aria-hidden="true"/>{t('YOUR PERSONAL INFORMATION')}</div>
+    <h2>{t('Driver profile')}<span aria-hidden="true">.</span></h2>
+    <p>{t('Details shared with your consent.')}</p></div>
+    <div className="driver-profile-secure"><Icon name="lock"/><span>{t('Secure digital access')}</span></div>
+   </div>
+   <dl className="profile-fields driver-profile-fields">{fields.map(([label,value],index)=><div className={'driver-profile-field'+(index===fields.length-1?' driver-profile-field-wide':'')} key={index} style={{'--field-delay':Math.min(index,10)*65+'ms'}}>
+    <dt>{t(label)}</dt><dd>{value||t('Not shared')}</dd>
+    <span className="driver-profile-field-line" aria-hidden="true"/>
+   </div>)}</dl>
+  </div>
+ </section>;
 }
 function Dashboard({profile}){
  const {t}=useTranslation();
