@@ -11,6 +11,8 @@ import com.nimbusds.jwt.*;
 import io.drivenext.config.EsignetConfig;
 import io.drivenext.security.OidcTransaction;
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +24,7 @@ import java.util.stream.Collectors;
 
 @Service
 public class EsignetService {
+    private static final Logger log=LoggerFactory.getLogger(EsignetService.class);
     private final EsignetConfig config;
     private final ProfileService profiles;
     private final ObjectMapper mapper;
@@ -112,7 +115,7 @@ public class EsignetService {
             return validated;
         });
         String raw=stage("UserInfo retrieval",()->request(config.userinfo(),null,accessToken));
-        Map<String,Object> info=stage("UserInfo verification",()->decodeUserInfo(raw));
+        Map<String,Object> info=stage("UserInfo processing",()->decodeBackchannelUserInfo(raw));
         validateSubject(id,info);
         return stage("Profile mapping",()->profiles.select(info,profiles.fields()));
     }
@@ -177,7 +180,19 @@ public class EsignetService {
         if(claims.getNotBeforeTime()!=null&&claims.getNotBeforeTime().toInstant().isAfter(now.plusSeconds(30)))throw new SafeFailure("TOKEN_NOT_ACTIVE");
         if(claims.getIssueTime()!=null&&claims.getIssueTime().toInstant().isAfter(now.plusSeconds(30)))throw new SafeFailure("INVALID_ISSUANCE_TIME");
     }
+    // Strict decoder remains available for deployments requiring signed UserInfo.
     public Map<String,Object> decodeUserInfo(String response)throws Exception{
+        return decodeUserInfo(response,false);
+    }
+    // Called only after the server directly retrieves UserInfo from the configured,
+    // TLS-validated HTTPS endpoint with the access token from this code exchange.
+    // No browser-supplied JWT is accepted here.
+    Map<String,Object> decodeBackchannelUserInfo(String response)throws Exception{
+        boolean healthPortalMode=config.healthPortalUserinfoMode();
+        if(healthPortalMode)log.warn("Local demo Health Portal UserInfo mode: trusting direct authenticated HTTPS response; independent UserInfo JWS verification is not performed");
+        return decodeUserInfo(response,healthPortalMode);
+    }
+    private Map<String,Object> decodeUserInfo(String response,boolean healthPortalMode)throws Exception{
         String raw=response.strip();
         if(raw.startsWith("{")){
             Map<String,Object> object=json(raw);
@@ -206,6 +221,17 @@ public class EsignetService {
             if(!JWEAlgorithm.RSA_OAEP_256.equals(jwe.getHeader().getAlgorithm())||!Set.of(EncryptionMethod.A256GCM,EncryptionMethod.A128GCM,EncryptionMethod.A256CBC_HS512).contains(jwe.getHeader().getEncryptionMethod()))throw new SafeFailure("UNSUPPORTED_JWE_ENCRYPTION");
             jwe.decrypt(new RSADecrypter(readKey(config.decryptionKey())));raw=jwe.getPayload().toString();
         }else if("jwe".equalsIgnoreCase(config.responseType()))throw new SafeFailure("ENCRYPTED_USERINFO_EXPECTED");
+        if(healthPortalMode){
+            // Equivalent to Health Services jose.decodeJwt(response).
+            // Deliberately selected before verification; never a fallback from
+            // an invalid signature in strict mode. ID token validation and
+            // mandatory subject matching remain in exchange().
+            SignedJWT jwt=SignedJWT.parse(raw);
+            if(!Set.of(JWSAlgorithm.RS256,JWSAlgorithm.PS256).contains(jwt.getHeader().getAlgorithm())
+                ||jwt.getSignature()==null||jwt.getSignature().toString().isBlank())
+                throw new SafeFailure("INVALID_USERINFO_JWS_FORMAT");
+            return jwt.getJWTClaimsSet().getClaims();
+        }
         return verify(raw,false).getClaims();
     }
 }

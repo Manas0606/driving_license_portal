@@ -31,6 +31,21 @@ public class EsignetConfig {
     public String userinfoIssuer() { return value("ESIGNET_USERINFO_ISSUER", issuer()); }
     public String userinfoAudience() { return value("ESIGNET_USERINFO_AUDIENCE", clientId()); }
     public boolean legacyUserinfoClaims() { return Boolean.parseBoolean(value("ESIGNET_ALLOW_LEGACY_USERINFO_CLAIMS", "true")); }
+    /**
+     * Local demonstration parity with Health Services: trust the authenticated
+     * HTTPS UserInfo response, not an independently verified UserInfo JWS.
+     * Non-loopback deployments must use strict signature verification.
+     */
+    public boolean healthPortalUserinfoMode() {
+        URI app = URI.create(origin());
+        boolean local = "http".equalsIgnoreCase(app.getScheme())
+            && ("localhost".equalsIgnoreCase(app.getHost()) || "127.0.0.1".equals(app.getHost()) || "[::1]".equals(app.getHost()))
+            && app.getUserInfo()==null && app.getQuery()==null && app.getFragment()==null;
+        String mode = value("ESIGNET_USERINFO_MODE", local ? "health-portal" : "strict");
+        if ("strict".equalsIgnoreCase(mode)) return false;
+        if ("health-portal".equalsIgnoreCase(mode) && local) return true;
+        throw new IllegalArgumentException("Invalid UserInfo mode for application origin");
+    }
     public String userinfoJwksFile() { return value("ESIGNET_USERINFO_JWKS_FILE", ""); }
     public String userinfoJwksUrl() { return trusted(value("ESIGNET_USERINFO_JWKS_URL", service()+"/oauth/.well-known/jwks.json")); }
     public String clientId() { return value("ESIGNET_CLIENT_ID", "1IQWpkTghWJkAMXnwX3AYiUmFYA20wdw-CnRICPW1uI"); }

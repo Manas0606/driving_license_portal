@@ -69,6 +69,38 @@ class EsignetServiceTest {
         String token=sign(new JWTClaimsSet.Builder().subject("subject").build(),key);
         assertFalse(EsignetService.verifySignature(SignedJWT.parse(token),new JWKSet(other.toPublicJWK()),false));
     }
+    @Test void localHealthPortalModeDecodesKycSignedByDifferentKey()throws Exception{
+        RSAKey kyc=new RSAKeyGenerator(2048).keyID("ida-kyc").generate();
+        String token=sign(new JWTClaimsSet.Builder().subject("subject").claim("name","Demo").build(),kyc);
+        assertEquals("Demo",service.decodeBackchannelUserInfo(token).get("name"));
+        assertThrows(IllegalStateException.class,()->service.decodeUserInfo(token));
+    }
+    @Test void strictModeDoesNotFallBackToDecoding()throws Exception{
+        env.setProperty("ESIGNET_USERINFO_MODE","strict");
+        RSAKey kyc=new RSAKeyGenerator(2048).keyID("ida-kyc").generate();
+        String token=sign(new JWTClaimsSet.Builder().subject("subject").build(),kyc);
+        assertThrows(IllegalStateException.class,()->service.decodeBackchannelUserInfo(token));
+    }
+    @Test void publicOriginDefaultsToStrictAndCannotEnableDemoMode()throws Exception{
+        env.setProperty("APP_ORIGIN","https://portal.example");
+        var config=new EsignetConfig(env);
+        assertFalse(config.healthPortalUserinfoMode());
+        env.setProperty("ESIGNET_USERINFO_MODE","health-portal");
+        assertThrows(IllegalArgumentException.class,config::healthPortalUserinfoMode);
+    }
+    @Test void localHealthPortalModeDecryptsThenDecodesJwe()throws Exception{
+        RSAKey encryptionKey=new RSAKeyGenerator(2048).keyID("rp-encryption").generate();
+        Path privateKey=folder.resolve("encryption.jwk");
+        Files.writeString(privateKey,encryptionKey.toJSONString());
+        env.setProperty("ESIGNET_USERINFO_JWK_FILE",privateKey.toString());
+        env.setProperty("USERINFO_RESPONSE_TYPE","jwe");
+        RSAKey kyc=new RSAKeyGenerator(2048).keyID("ida-kyc").generate();
+        String token=sign(new JWTClaimsSet.Builder().subject("subject").claim("name","Demo").build(),kyc);
+        JWEObject jwe=new JWEObject(new JWEHeader.Builder(JWEAlgorithm.RSA_OAEP_256,EncryptionMethod.A256GCM).build(),new Payload(token));
+        jwe.encrypt(new com.nimbusds.jose.crypto.RSAEncrypter(encryptionKey.toRSAPublicKey()));
+        assertEquals("Demo",service.decodeBackchannelUserInfo(jwe.serialize()).get("name"));
+        assertThrows(IllegalStateException.class,()->service.decodeBackchannelUserInfo(token));
+    }
     @Test void idTokenStillRequiresIssuerAndAudience()throws Exception{
         assertThrows(IllegalStateException.class,()->service.validateClaims(new JWTClaimsSet.Builder().subject("subject").build(),true));
         assertThrows(IllegalStateException.class,()->service.validateClaims(new JWTClaimsSet.Builder().issuer(issuer).subject("subject").build(),true));
