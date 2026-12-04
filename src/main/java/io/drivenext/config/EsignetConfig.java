@@ -26,7 +26,12 @@ public class EsignetConfig {
     public String parEndpoint() { return trusted(value("ESIGNET_PAR_ENDPOINT", service()+"/oauth/par")); }
     public String tokenAudience() { return value("ESIGNET_AUD_URL", token()); }
     public String parAudience() { return value("ESIGNET_PAR_AUD_URL", parEndpoint()); }
-    public String issuer() { return value("ESIGNET_TOKEN_ISSUER", value("ESIGNET_EXPECTED_ISSUER", service())); }
+    public String issuer() { return value("ESIGNET_TOKEN_ISSUER", service()); }
+    // UserInfo may be a signed KYC payload from an integrated identity system.
+    public String userinfoIssuer() { return value("ESIGNET_USERINFO_ISSUER", issuer()); }
+    public String userinfoAudience() { return value("ESIGNET_USERINFO_AUDIENCE", clientId()); }
+    public boolean legacyUserinfoClaims() { return Boolean.parseBoolean(value("ESIGNET_ALLOW_LEGACY_USERINFO_CLAIMS", "true")); }
+    public String userinfoJwksFile() { return value("ESIGNET_USERINFO_JWKS_FILE", ""); }
     public String clientId() { return value("ESIGNET_CLIENT_ID", "1IQWpkTghWJkAMXnwX3AYiUmFYA20wdw-CnRICPW1uI"); }
     public String scope() { return value("ESIGNET_SCOPE", "openid profile"); }
     public String acr() { return value("ESIGNET_ACR", "mosip:idp:acr:linked-wallet mosip:idp:acr:biometrics mosip:idp:acr:generated-code"); }

@@ -137,9 +137,36 @@ public class PortalView extends Div implements BeforeEnterObserver {
     @ClientCallable public void finish(){
         if(!"loading".equals(screen))return;PortalSession.Pending pending=PortalSession.consume(session());
         if(pending==null){renderError("Invalid or expired sign-in request.");return;}
-        try{Map<String,Object> profile=esignet.exchange(pending.transaction(),pending.code());
-            VaadinServletRequest.getCurrent().changeSessionId();PortalSession.store(session(),profile);screen="profile";renderDashboard(profile);
-        }catch(Exception e){PortalSession.clear(session());log.warn("eSignet exchange failed: {}",e.getClass().getSimpleName());renderError("Identity verification failed. Please sign in again.");}
+        Map<String,Object> profile;
+        try{
+            profile=esignet.exchange(pending.transaction(),pending.code());
+        }catch(EsignetService.AuthenticationFailure e){
+            PortalSession.clear(session());
+            log.warn("eSignet exchange failed: stage={}, reason={}",e.stage(),e.reason());
+            renderError(e.getMessage()+" Please sign in again.");
+            return;
+        }catch(RuntimeException e){
+            PortalSession.clear(session());
+            log.warn("eSignet exchange failed: stage=Authentication setup, reason={}",e.getClass().getSimpleName());
+            renderError("Authentication setup failed. Please sign in again.");
+            return;
+        }
+        try{
+            VaadinServletRequest.getCurrent().changeSessionId();
+            PortalSession.store(session(),profile);
+        }catch(RuntimeException e){
+            PortalSession.clear(session());
+            log.warn("eSignet exchange failed: stage=Session initialization, reason={}",e.getClass().getSimpleName());
+            renderError("Session initialization failed. Please sign in again.");
+            return;
+        }
+        try{
+            screen="profile";renderDashboard(profile);
+        }catch(RuntimeException e){
+            PortalSession.clear(session());
+            log.warn("eSignet exchange failed: stage=Driver profile rendering, reason={}",e.getClass().getSimpleName());
+            renderError("Driver profile rendering failed. Please sign in again.");
+        }
     }
     private void renderError(String message){screen="error";Node content=shell(false,false,false);content.add(n("section","auth-progress",heading("Sign-in could not be completed"),txt("p","",t(message)).attr("role","alert"),link("primary",t("Return to sign-in"),"/")));}
     private void renderDashboard(Map<String,Object> profile){

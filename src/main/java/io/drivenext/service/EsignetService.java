@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import java.net.*;
 import java.net.http.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -35,7 +37,7 @@ public class EsignetService {
     }
     public String signedAssertion(String audience) throws Exception {
         RSAKey key=readKey(config.signingKey());
-        if(!key.isPrivate()||key.getKeyID()==null)throw new IllegalArgumentException("Invalid RP signing key");
+        if(!key.isPrivate()||key.getKeyID()==null)throw new SafeFailure("INVALID_RP_SIGNING_KEY");
         Instant now=Instant.now();
         SignedJWT jwt=new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(key.getKeyID()).build(),
             new JWTClaimsSet.Builder().issuer(config.clientId()).subject(config.clientId()).audience(audience)
@@ -45,7 +47,7 @@ public class EsignetService {
     private RSAKey readKey(String raw)throws Exception{
         String value=raw.strip();if(!value.startsWith("{"))value=new String(Base64.getDecoder().decode(value),StandardCharsets.UTF_8);
         JWK jwk=mapper.readTree(value).has("keys")?JWKSet.parse(value).getKeys().getFirst():JWK.parse(value);
-        if(!(jwk instanceof RSAKey rsa))throw new IllegalArgumentException("Invalid RSA key");
+        if(!(jwk instanceof RSAKey rsa))throw new SafeFailure("INVALID_RSA_KEY");
         return rsa;
     }
     private static String encoded(String value){return URLEncoder.encode(value,StandardCharsets.UTF_8);}
@@ -54,7 +56,7 @@ public class EsignetService {
         if(form!=null)b.header("Content-Type","application/x-www-form-urlencoded").POST(HttpRequest.BodyPublishers.ofString(form));else b.GET();
         if(token!=null)b.header("Authorization","Bearer "+token).header("Accept","application/json, application/jwt");
         HttpResponse<String> response=http.send(b.build(),HttpResponse.BodyHandlers.ofString());
-        if(response.statusCode()<200||response.statusCode()>=300)throw new IllegalStateException("Identity provider HTTP "+response.statusCode());
+        if(response.statusCode()<200||response.statusCode()>=300)throw new SafeFailure("HTTP_"+response.statusCode());
         return response.body();
     }
     private Map<String,Object> json(String raw)throws Exception{return mapper.readValue(raw,new TypeReference<Map<String,Object>>(){});}
@@ -72,37 +74,85 @@ public class EsignetService {
         Object uri=authenticatedForm(config.parEndpoint(),config.parAudience(),form).get("request_uri");
         if(!(uri instanceof String s)||s.isBlank())throw new IllegalStateException("Invalid PAR response");return s;
     }
-    public Map<String,Object> exchange(OidcTransaction tx,String code)throws Exception{
+    /** Safe diagnostics: never include token strings, key material, provider response bodies or PII. */
+    public static final class AuthenticationFailure extends Exception {
+        private final String stage;
+        private final String reason;
+        public AuthenticationFailure(String stage, String reason) {
+            super(stage+" failed ("+reason+").");
+            this.stage=stage;this.reason=reason;
+        }
+        public String stage(){return stage;}
+        public String reason(){return reason;}
+    }
+    static final class SafeFailure extends IllegalStateException {
+        SafeFailure(String code){super(code);}
+    }
+    @FunctionalInterface private interface Operation<T>{T run() throws Exception;}
+    private <T> T stage(String name,Operation<T> operation)throws AuthenticationFailure{
+        try{return operation.run();}
+        catch(Exception e){
+            if(e instanceof InterruptedException)Thread.currentThread().interrupt();
+            String reason=e instanceof SafeFailure?e.getMessage():e.getClass().getSimpleName();
+            throw new AuthenticationFailure(name,reason);
+        }
+    }
+    public Map<String,Object> exchange(OidcTransaction tx,String code)throws AuthenticationFailure{
         Map<String,String> form=new LinkedHashMap<>();
         form.put("grant_type","authorization_code");form.put("code",code);form.put("redirect_uri",config.redirect());
         form.put("client_id",config.clientId());form.put("code_verifier",tx.verifier());
-        Map<String,Object> tokens=authenticatedForm(config.token(),config.tokenAudience(),form);
-        if(!(tokens.get("id_token") instanceof String idToken)||!(tokens.get("access_token") instanceof String accessToken))throw new IllegalStateException("Incomplete token response");
-        JWTClaimsSet id=verify(idToken,true);
-        if(!OidcTransaction.constant(tx.nonce(),id.getStringClaim("nonce")))throw new IllegalStateException("Invalid ID token nonce");
-        String azp=id.getStringClaim("azp");
-        if((id.getAudience().size()>1||azp!=null)&&!config.clientId().equals(azp))throw new IllegalStateException("Invalid authorized party");
-        Map<String,Object> info=decodeUserInfo(request(config.userinfo(),null,accessToken));
-        if(id.getSubject()==null||id.getSubject().isBlank()||!id.getSubject().equals(info.get("sub")))throw new IllegalStateException("UserInfo subject mismatch");
-        return profiles.select(info,profiles.fields());
+        Map<String,Object> tokens=stage("Token exchange",()->authenticatedForm(config.token(),config.tokenAudience(),form));
+        if(!(tokens.get("id_token") instanceof String idToken)||!(tokens.get("access_token") instanceof String accessToken))
+            throw new AuthenticationFailure("Token exchange","INCOMPLETE_TOKEN_RESPONSE");
+        JWTClaimsSet id=stage("ID token validation",()->{
+            JWTClaimsSet validated=verify(idToken,true);
+            if(!OidcTransaction.constant(tx.nonce(),validated.getStringClaim("nonce")))throw new SafeFailure("NONCE_MISMATCH");
+            String azp=validated.getStringClaim("azp");
+            if((validated.getAudience().size()>1||azp!=null)&&!config.clientId().equals(azp))throw new SafeFailure("INVALID_AUTHORIZED_PARTY");
+            return validated;
+        });
+        String raw=stage("UserInfo retrieval",()->request(config.userinfo(),null,accessToken));
+        Map<String,Object> info=stage("UserInfo verification",()->decodeUserInfo(raw));
+        validateSubject(id,info);
+        return stage("Profile mapping",()->profiles.select(info,profiles.fields()));
+    }
+    static void validateSubject(JWTClaimsSet id,Map<String,Object> info)throws AuthenticationFailure{
+        if(id.getSubject()==null||id.getSubject().isBlank()||!id.getSubject().equals(info.get("sub")))
+            throw new AuthenticationFailure("UserInfo subject validation","SUBJECT_MISMATCH");
     }
     public JWTClaimsSet verify(String compact,boolean idToken)throws Exception{
         SignedJWT jwt=SignedJWT.parse(compact);
-        if(!Set.of(JWSAlgorithm.RS256,JWSAlgorithm.PS256).contains(jwt.getHeader().getAlgorithm()))throw new IllegalStateException("Unsupported signature algorithm");
-        JWKSet keys=JWKSet.parse(request(config.jwks(),null,null));
+        if(!Set.of(JWSAlgorithm.RS256,JWSAlgorithm.PS256).contains(jwt.getHeader().getAlgorithm()))throw new SafeFailure("UNSUPPORTED_SIGNATURE_ALGORITHM");
+        // Alternate UserInfo keys are allowed only through an independently provisioned
+        // trusted public JWKS file. Never trust keys or URLs supplied by an incoming JWT.
+        String alternate=idToken?"":config.userinfoJwksFile();
+        JWKSet keys=JWKSet.parse(alternate.isBlank()?request(config.jwks(),null,null):Files.readString(Path.of(alternate)));
         boolean verified=false;
         for(JWK key:keys.getKeys())if(key instanceof RSAKey rsa && (jwt.getHeader().getKeyID()==null||jwt.getHeader().getKeyID().equals(rsa.getKeyID()))){
             if(key.getKeyUse()!=null&&!KeyUse.SIGNATURE.equals(key.getKeyUse()))continue;
             if(jwt.verify(new RSASSAVerifier(rsa.toRSAPublicKey()))){verified=true;break;}
         }
-        if(!verified)throw new IllegalStateException("Invalid token signature");
-        JWTClaimsSet claims=jwt.getJWTClaimsSet();Instant now=Instant.now();
-        if(!config.issuer().equals(claims.getIssuer())||!claims.getAudience().contains(config.clientId()))throw new IllegalStateException("Invalid token issuer or audience");
-        if(idToken&&(claims.getExpirationTime()==null||claims.getIssueTime()==null||claims.getSubject()==null||claims.getStringClaim("nonce")==null))throw new IllegalStateException("Missing ID token claims");
-        if(claims.getExpirationTime()!=null&&claims.getExpirationTime().toInstant().isBefore(now.minusSeconds(30)))throw new IllegalStateException("Expired token");
-        if(claims.getNotBeforeTime()!=null&&claims.getNotBeforeTime().toInstant().isAfter(now.plusSeconds(30)))throw new IllegalStateException("Token not active");
-        if(claims.getIssueTime()!=null&&claims.getIssueTime().toInstant().isAfter(now.plusSeconds(30)))throw new IllegalStateException("Invalid token issuance time");
+        if(!verified)throw new SafeFailure(idToken?"INVALID_ID_TOKEN_SIGNATURE":"INVALID_USERINFO_SIGNATURE");
+        JWTClaimsSet claims=jwt.getJWTClaimsSet();
+        validateClaims(claims,idToken);
         return claims;
+    }
+    void validateClaims(JWTClaimsSet claims,boolean idToken)throws Exception{
+        Instant now=Instant.now();
+        boolean legacy=!idToken&&config.legacyUserinfoClaims();
+        String issuer=idToken?config.issuer():config.userinfoIssuer();
+        String audience=idToken?config.clientId():config.userinfoAudience();
+        // The eSignet Java UserInfoResponseHelper signs some legacy KYC payloads
+        // as supplied, with no iss/aud. Only permit their absence in compatibility
+        // mode; a supplied incorrect issuer/audience is always rejected.
+        if((claims.getClaims().containsKey("iss")||!legacy)&&!issuer.equals(claims.getIssuer()))
+            throw new SafeFailure("ISSUER_MISMATCH");
+        if((claims.getClaims().containsKey("aud")||!legacy)&&!claims.getAudience().contains(audience))
+            throw new SafeFailure("AUDIENCE_MISMATCH");
+        if(idToken&&(claims.getExpirationTime()==null||claims.getIssueTime()==null||claims.getSubject()==null||claims.getStringClaim("nonce")==null))throw new SafeFailure("MISSING_ID_TOKEN_CLAIMS");
+        if(claims.getExpirationTime()!=null&&claims.getExpirationTime().toInstant().isBefore(now.minusSeconds(30)))throw new SafeFailure("EXPIRED_TOKEN");
+        if(claims.getNotBeforeTime()!=null&&claims.getNotBeforeTime().toInstant().isAfter(now.plusSeconds(30)))throw new SafeFailure("TOKEN_NOT_ACTIVE");
+        if(claims.getIssueTime()!=null&&claims.getIssueTime().toInstant().isAfter(now.plusSeconds(30)))throw new SafeFailure("INVALID_ISSUANCE_TIME");
     }
     public Map<String,Object> decodeUserInfo(String response)throws Exception{
         String raw=response.strip();
@@ -111,7 +161,7 @@ public class EsignetService {
             if(object.containsKey("ciphertext")||"jwe".equalsIgnoreCase(config.responseType())){
                 // JOSE JSON serialization: select recipient envelope and reconstruct compact form
                 // only where the protected header supplies all algorithm parameters.
-                if(object.containsKey("aad")||object.containsKey("unprotected")||!object.containsKey("protected"))throw new IllegalStateException("Unsupported JWE JSON header");
+                if(object.containsKey("aad")||object.containsKey("unprotected")||!object.containsKey("protected"))throw new SafeFailure("UNSUPPORTED_JWE_JSON_HEADER");
                 Object encrypted=object.get("encrypted_key");
                 if(object.get("recipients") instanceof List<?> recipients){
                     encrypted=null;
@@ -122,17 +172,17 @@ public class EsignetService {
                         if(recipient.get("encrypted_key") instanceof String s){encrypted=s;break;}
                     }
                 } else if(object.get("header") instanceof Map<?,?> h&&!h.isEmpty()){
-                    if(!h.keySet().equals(Set.of("kid"))||!Objects.equals(h.get("kid"),readKey(config.decryptionKey()).getKeyID()))throw new IllegalStateException("Unsupported JWE recipient header");
+                    if(!h.keySet().equals(Set.of("kid"))||!Objects.equals(h.get("kid"),readKey(config.decryptionKey()).getKeyID()))throw new SafeFailure("UNSUPPORTED_JWE_RECIPIENT_HEADER");
                 }
-                if(!(encrypted instanceof String s))throw new IllegalStateException("Invalid JWE recipient");
+                if(!(encrypted instanceof String s))throw new SafeFailure("INVALID_JWE_RECIPIENT");
                 raw=String.join(".",String.valueOf(object.get("protected")),s,String.valueOf(object.get("iv")),String.valueOf(object.get("ciphertext")),String.valueOf(object.get("tag")));
             }else return object;
         }
         if(raw.split("\\.",-1).length==5){
             JWEObject jwe=JWEObject.parse(raw);
-            if(!JWEAlgorithm.RSA_OAEP_256.equals(jwe.getHeader().getAlgorithm())||!Set.of(EncryptionMethod.A256GCM,EncryptionMethod.A128GCM,EncryptionMethod.A256CBC_HS512).contains(jwe.getHeader().getEncryptionMethod()))throw new IllegalStateException("Unsupported encryption");
+            if(!JWEAlgorithm.RSA_OAEP_256.equals(jwe.getHeader().getAlgorithm())||!Set.of(EncryptionMethod.A256GCM,EncryptionMethod.A128GCM,EncryptionMethod.A256CBC_HS512).contains(jwe.getHeader().getEncryptionMethod()))throw new SafeFailure("UNSUPPORTED_JWE_ENCRYPTION");
             jwe.decrypt(new RSADecrypter(readKey(config.decryptionKey())));raw=jwe.getPayload().toString();
-        }else if("jwe".equalsIgnoreCase(config.responseType()))throw new IllegalStateException("Encrypted UserInfo expected");
+        }else if("jwe".equalsIgnoreCase(config.responseType()))throw new SafeFailure("ENCRYPTED_USERINFO_EXPECTED");
         return verify(raw,false).getClaims();
     }
 }

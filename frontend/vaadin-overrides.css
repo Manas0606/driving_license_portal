@@ -8,3 +8,5 @@ vaadin-dialog-overlay.drive-dialog::part(overlay){background:#171624;color:#f7f7
 .drive-dialog-body{display:grid;gap:16px}
 .drive-dialog-body vaadin-combo-box,.drive-dialog-body vaadin-text-field,.drive-dialog-body vaadin-date-picker{--lumo-base-color:#151420;--lumo-body-text-color:#f7f7fc;--lumo-secondary-text-color:#c0b8d1;--lumo-primary-color:#d5ff5f;--lumo-contrast-10pct:#ffffff12}
 .drive-dialog-body .form-error{color:#ff9b9b}
+
+#app .auth-progress h2{color:#f7f7fc}
