@@ -18,7 +18,7 @@ Vaadin manages npm/Vite internally to bundle its web components and the official
 - config/SecurityConfig.java: Spring Security and Vaadin request protections.
 - controller/AuthController.java: health, configured/profile status and registered callback.
 - service/EsignetService.java: signed client assertion, token exchange, PKCE, nonce, signature/issuer/audience/subject validation and UserInfo JWE/JWT.
-- service/ProfileService.java: dynamic claims, aliases and filtering from profile-config.json; edit the root JSON before a new sign-in. Optional PROFILE_CONFIG_FILE environment override. Packaged fallback is src/main/resources/profile-config.json.
+- service/ProfileService.java: dynamic claims, aliases and filtering from profile-config.json; edit the root JSON before a new sign-in. Optional PROFILE_CONFIG_FILE environment override. Maven packages this same root file as a classpath fallback; there is no second source copy.
 - security/OidcTransaction.java and PortalSession.java: server-side one-use authentication transaction and 30-minute demo session.
 - service/LicenceService.java: server-side application validation, temporary applications, maximum five requests.
 - service/LanguageService.java: original JSON translations.
@@ -35,3 +35,6 @@ Original media credits: see src/main/resources/META-INF/resources/media/README.m
 
 ### UserInfo signature troubleshooting
 The ID-token JWKS can differ from the full MOSIP OAuth JWKS. In strict mode the Java portal verifies UserInfo against the configured JWKS first, then (only for UserInfo) the same-origin full OAuth JWKS at ESIGNET_SERVICE_URL + /oauth/.well-known/jwks.json, configurable through ESIGNET_USERINFO_JWKS_URL. The full endpoint includes authenticator KYC signing certificates when the deployed eSignet plugin exposes them. If key IDs differ, other trusted RSA verification keys may be tried for UserInfo; cryptographic verification remains mandatory. If neither endpoint publishes the actual signer, obtain the independently trusted KYC public JWKS from the environment administrator and set ESIGNET_USERINFO_JWKS_FILE. No token-provided key or URL is trusted. For local demonstration only, the default ESIGNET_USERINFO_MODE=health-portal follows the Health Services relying party backend's jose.decodeJwt behavior. Set ESIGNET_USERINFO_MODE=strict to require independent UserInfo signature verification locally. Non-loopback origins default to strict and reject health-portal mode. Never disable TLS certificate validation, ID-token verification or subject matching. Never upload private keys.
+
+### Clean local development
+Vaadin's developer overlay and Copilot are disabled through application.properties. The existing development build remains available. The original CSS needed by the licence animation and tracker, the official eSignet browser adapter, translations, media, tests and Docker/CI files are intentionally retained. Maven generates target/ and Vaadin generates frontend build files and node_modules as necessary; these are not application source and are ignored by Git. Do not delete .env or secrets/.

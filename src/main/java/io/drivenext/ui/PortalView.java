@@ -50,7 +50,6 @@ public class PortalView extends Div implements BeforeEnterObserver {
     private OidcTransaction prepared;
     private OidcTransaction active;
     private String screen="landing";
-    private Node main;
     private Node tracker;
     private HttpSession session(){return VaadinServletRequest.getCurrent().getSession();}
     public PortalView(EsignetConfig config,EsignetService esignet,ProfileService profiles,LicenceService licences,LanguageService languages,ObjectMapper mapper){
@@ -76,7 +75,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
         languages.languages().forEach((code,label)->{Node option=txt("option","",label).attr("value",code);if(code.equals(language))option.attr("selected","selected");select.add(option);});
         select.getElement().addEventListener("change",event->{String lang=event.getEventData().getString("event.target.value");if(languages.languages().containsKey(lang)){language=lang;session().setAttribute("drive.lang",lang);render();}}).addEventData("event.target.value");
         nav.add(select);if(logged)nav.add(button("text-button",t("Sign out"),()->{PortalSession.clear(session());session().invalidate();UI.getCurrent().getPage().setLocation("/");}));
-        add(n("header","",brand,nav));main=n("main",loading?"sign-in-loading-main":"");add(main);
+        add(n("header","",brand,nav));Node main=n("main",loading?"sign-in-loading-main":"");add(main);
         add(n("footer","",txt("span","",t("DriveNext · A digital identity demonstration")),n("span","",IconArt.icon("shield"),txt("span","",t("Secure digital access"))),txt("span","",t("Not an official licensing authority"))));
         return main;
     }

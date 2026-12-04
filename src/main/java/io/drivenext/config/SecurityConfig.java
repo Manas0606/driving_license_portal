@@ -11,8 +11,8 @@ public class SecurityConfig extends VaadinWebSecurity {
     @Override
     protected void configure(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> auth.requestMatchers(
-            "/api/health", "/api/auth/callback", "/api/auth/me", "/env-config.js",
-            "/media/**", "/styles/**", "/locales/**", "/logo.png", "/esignet-logo.png", "/mobility.svg").permitAll());
+            "/api/health", "/api/auth/callback", "/api/auth/me",
+            "/media/**", "/styles/**", "/locales/**", "/logo.png", "/esignet-logo.png").permitAll());
         // Vaadin configures its own internal request and CSRF protection.
         super.configure(http);
     }

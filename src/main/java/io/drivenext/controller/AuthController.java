@@ -2,7 +2,6 @@ package io.drivenext.controller;
 
 import io.drivenext.config.EsignetConfig;
 import io.drivenext.security.PortalSession;
-import io.drivenext.service.ProfileService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.ResponseEntity;
@@ -13,8 +12,7 @@ import java.util.Map;
 @RestController
 public class AuthController {
     private final EsignetConfig config;
-    private final ProfileService profiles;
-    public AuthController(EsignetConfig config,ProfileService profiles){this.config=config;this.profiles=profiles;}
+    public AuthController(EsignetConfig config){this.config=config;}
     @GetMapping("/api/health")
     public Map<String,Object> health(){return Map.of("status","UP");}
     @GetMapping("/api/auth/me")
