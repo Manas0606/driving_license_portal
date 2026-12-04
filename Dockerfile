@@ -1,17 +1,11 @@
-FROM node:22-bookworm-slim AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
-COPY package*.json ./
-RUN npm install --no-audit --no-fund
+COPY --from=maven:3.9.11-eclipse-temurin-21 /usr/share/maven /usr/share/maven
+ENV PATH="/usr/share/maven/bin:${PATH}"
 COPY . .
-RUN npm run check && npm test && npm run build && npm prune --omit=dev
-FROM node:22-bookworm-slim
-ENV NODE_ENV=production PORT=8080
+RUN mvn -B -Pproduction clean package
+FROM eclipse-temurin:21-jre
 WORKDIR /app
-COPY --from=build --chown=node:node /app/package*.json ./
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
-COPY --from=build --chown=node:node /app/dist ./dist
-COPY --from=build --chown=node:node /app/mock-relying-party-service ./mock-relying-party-service
-COPY --from=build --chown=node:node /app/mock-relying-party-ui/public ./mock-relying-party-ui/public
-USER node
+COPY --from=build /app/target/drivenext-1.0.0-SNAPSHOT.jar app.jar
 EXPOSE 8080
-CMD ["node","mock-relying-party-service/index.js"]
+ENTRYPOINT ["java","-jar","app.jar"]
