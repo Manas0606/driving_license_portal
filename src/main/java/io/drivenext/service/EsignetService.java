@@ -123,19 +123,42 @@ public class EsignetService {
     public JWTClaimsSet verify(String compact,boolean idToken)throws Exception{
         SignedJWT jwt=SignedJWT.parse(compact);
         if(!Set.of(JWSAlgorithm.RS256,JWSAlgorithm.PS256).contains(jwt.getHeader().getAlgorithm()))throw new SafeFailure("UNSUPPORTED_SIGNATURE_ALGORITHM");
-        // Alternate UserInfo keys are allowed only through an independently provisioned
-        // trusted public JWKS file. Never trust keys or URLs supplied by an incoming JWT.
         String alternate=idToken?"":config.userinfoJwksFile();
-        JWKSet keys=JWKSet.parse(alternate.isBlank()?request(config.jwks(),null,null):Files.readString(Path.of(alternate)));
-        boolean verified=false;
-        for(JWK key:keys.getKeys())if(key instanceof RSAKey rsa && (jwt.getHeader().getKeyID()==null||jwt.getHeader().getKeyID().equals(rsa.getKeyID()))){
-            if(key.getKeyUse()!=null&&!KeyUse.SIGNATURE.equals(key.getKeyUse()))continue;
-            if(jwt.verify(new RSASSAVerifier(rsa.toRSAPublicKey()))){verified=true;break;}
+        boolean verified;
+        if(!alternate.isBlank()){
+            verified=verifySignature(jwt,JWKSet.parse(Files.readString(Path.of(alternate))),false);
+        }else{
+            verified=verifySignature(jwt,JWKSet.parse(request(config.jwks(),null,null)),idToken);
+            // MOSIP's full OAuth JWKS includes IDA / authenticator KYC signing certificates.
+            // Only a separately configured, same-origin HTTPS endpoint is trusted;
+            // never use a key or a URL embedded in the incoming JWT.
+            if(!verified&&!idToken&&!config.userinfoJwksUrl().equals(config.jwks())){
+                verified=verifySignature(jwt,JWKSet.parse(request(config.userinfoJwksUrl(),null,null)),false);
+            }
         }
         if(!verified)throw new SafeFailure(idToken?"INVALID_ID_TOKEN_SIGNATURE":"INVALID_USERINFO_SIGNATURE");
         JWTClaimsSet claims=jwt.getJWTClaimsSet();
         validateClaims(claims,idToken);
         return claims;
+    }
+    static boolean verifySignature(SignedJWT jwt,JWKSet keys,boolean strictKid)throws Exception{
+        // A kid or certificate thumbprint is a lookup hint, not a trust anchor.
+        // Some MOSIP deployments publish a different kid for the same certificate.
+        // Try preferred keys first, then other explicitly trusted RSA signing keys.
+        List<RSAKey> candidates=new ArrayList<>();
+        for(JWK key:keys.getKeys()){
+            if(!(key instanceof RSAKey rsa))continue;
+            if(strictKid&&jwt.getHeader().getKeyID()!=null&&!jwt.getHeader().getKeyID().equals(key.getKeyID()))continue;
+            if(key.getKeyUse()!=null&&!KeyUse.SIGNATURE.equals(key.getKeyUse()))continue;
+            if(key.getKeyOperations()!=null&&!key.getKeyOperations().contains(KeyOperation.VERIFY))continue;
+            if(key.getAlgorithm()!=null&&!key.getAlgorithm().equals(jwt.getHeader().getAlgorithm()))continue;
+            candidates.add(rsa);
+        }
+        candidates.sort(Comparator.comparing((RSAKey key)->!Objects.equals(jwt.getHeader().getKeyID(),key.getKeyID())));
+        for(RSAKey key:candidates){
+            if(jwt.verify(new RSASSAVerifier(key.toRSAPublicKey())))return true;
+        }
+        return false;
     }
     void validateClaims(JWTClaimsSet claims,boolean idToken)throws Exception{
         Instant now=Instant.now();

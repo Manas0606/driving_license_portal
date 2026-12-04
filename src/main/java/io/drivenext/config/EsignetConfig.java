@@ -32,6 +32,7 @@ public class EsignetConfig {
     public String userinfoAudience() { return value("ESIGNET_USERINFO_AUDIENCE", clientId()); }
     public boolean legacyUserinfoClaims() { return Boolean.parseBoolean(value("ESIGNET_ALLOW_LEGACY_USERINFO_CLAIMS", "true")); }
     public String userinfoJwksFile() { return value("ESIGNET_USERINFO_JWKS_FILE", ""); }
+    public String userinfoJwksUrl() { return trusted(value("ESIGNET_USERINFO_JWKS_URL", service()+"/oauth/.well-known/jwks.json")); }
     public String clientId() { return value("ESIGNET_CLIENT_ID", "1IQWpkTghWJkAMXnwX3AYiUmFYA20wdw-CnRICPW1uI"); }
     public String scope() { return value("ESIGNET_SCOPE", "openid profile"); }
     public String acr() { return value("ESIGNET_ACR", "mosip:idp:acr:linked-wallet mosip:idp:acr:biometrics mosip:idp:acr:generated-code"); }

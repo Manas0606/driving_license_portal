@@ -58,6 +58,17 @@ class EsignetServiceTest {
         var ex=assertThrows(IllegalStateException.class,()->service.decodeUserInfo(sign(new JWTClaimsSet.Builder().subject("subject").build(),other)));
         assertEquals("INVALID_USERINFO_SIGNATURE",ex.getMessage());
     }
+    @Test void acceptsTrustedKycKeyWithDifferentPublishedKid()throws Exception{
+        RSAKey published=new RSAKey.Builder(key.toRSAPublicKey()).keyID("published-kid").build();
+        String token=sign(new JWTClaimsSet.Builder().subject("subject").build(),key);
+        assertTrue(EsignetService.verifySignature(SignedJWT.parse(token),new JWKSet(published),false));
+        assertFalse(EsignetService.verifySignature(SignedJWT.parse(token),new JWKSet(published),true));
+    }
+    @Test void rejectsUntrustedKycKeyEvenWithDifferentKid()throws Exception{
+        RSAKey other=new RSAKeyGenerator(2048).keyID("another-key").generate();
+        String token=sign(new JWTClaimsSet.Builder().subject("subject").build(),key);
+        assertFalse(EsignetService.verifySignature(SignedJWT.parse(token),new JWKSet(other.toPublicJWK()),false));
+    }
     @Test void idTokenStillRequiresIssuerAndAudience()throws Exception{
         assertThrows(IllegalStateException.class,()->service.validateClaims(new JWTClaimsSet.Builder().subject("subject").build(),true));
         assertThrows(IllegalStateException.class,()->service.validateClaims(new JWTClaimsSet.Builder().issuer(issuer).subject("subject").build(),true));
