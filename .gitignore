@@ -2,13 +2,8 @@ target/
 node_modules/
 frontend/generated/
 src/main/frontend/generated/
-package.json
-package-lock.json
 pnpm-lock.yaml
 vite.generated.ts
-vite.config.ts
-tsconfig.json
-types.d.ts
 .env
 secrets/
 .idea/

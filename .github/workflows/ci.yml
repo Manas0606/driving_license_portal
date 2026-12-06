@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
       - name: Unit tests and production frontend build
-        run: mvn -B -Pproduction clean verify
+        run: mvn -B -Pproduction,ci clean verify
       - name: Verify portal starts
         run: |
           java -jar target/drivenext-1.0.0-SNAPSHOT.jar > /tmp/drivenext.log 2>&1 &
