@@ -14,8 +14,5 @@ vaadin-dialog-overlay.drive-dialog::part(overlay){background:#171624;color:#f7f7
 
 #app .auth-progress h2{color:#f7f7fc}
 
-.native-esignet-button{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;min-height:48px;padding:10px 16px;background:#fff;color:#141414;border:1px solid #d4d4d4;border-radius:8px;font-weight:600;cursor:pointer;box-shadow:0 2px 6px #0002}
-.native-esignet-button img{width:30px;height:30px;object-fit:contain}
-.native-esignet-button:hover{background:#f4f4f4}
 @media(hover:hover) and (pointer:fine){.depth-card:hover{--rx:2deg;--ry:-3deg}}
 @media(prefers-reduced-motion:reduce){.cinema-film video,.racing-signin-media video{visibility:hidden}}

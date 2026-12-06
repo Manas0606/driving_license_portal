@@ -16,6 +16,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import io.drivenext.config.EsignetConfig;
 import io.drivenext.security.*;
 import io.drivenext.service.*;
+import io.drivenext.ui.components.EsignetSignInButton;
 import jakarta.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -107,8 +108,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
         Node sign=n("section","signin-panel",n("div","",eyebrow(t("SECURE ACCESS")),heading("Your identity is your key."),txt("p","",t("Use your national digital identity to access licensing services. Your credentials stay with your identity provider."))),IconArt.licence(),n("div","signin-action",mount,n("small","",IconArt.icon("lock"),txt("span","",t("Consent-based authentication · No portal password"))))).attr("id","signin");
         content.add(sign);
         if(config.configured()){
-            Node login=n("button","native-esignet-button",n("img","").attr("src","/esignet-logo.png").attr("alt",""),txt("span","",t("Sign in with eSignet"))).attr("type","button").click(this::startSignIn);
-            mount.add(login);
+            mount.add(new EsignetSignInButton(t("Sign in with eSignet"),this::startSignIn));
         }else mount.setText(t("Secure sign-in is not configured on the server."));
         content.add(n("section","section",n("div","section-head",n("div","",eyebrow(t("Services").toUpperCase()),heading("Where are you headed?")),txt("p","",t("Everything you need for your next step."))),cards(s->UI.getCurrent().getPage().setLocation("#signin"))).attr("id","services"));
         content.add(n("section","editorial-scene",n("img","").attr("src","/media/automotive.jpg").attr("alt","Performance car").attr("loading","lazy"),decorative("editorial-shade"),n("div","editorial-copy",txt("span","eyebrow","DESIGNED FOR WHAT COMES NEXT"),n("h2","",txt("span","","MORE THAN"),n("br",""),txt("span","","A LICENCE."),n("br",""),txt("em","","A NEW HORIZON.")),txt("p","","One verified identity. An open world of possibilities."),link("primary","Start your journey","#signin")),n("div","editorial-stamp",txt("span","","DRIVE"),n("br",""),txt("span","","WHAT’S"),n("br",""),txt("span","","NEXT."))));
