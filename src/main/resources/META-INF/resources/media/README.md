@@ -7,7 +7,7 @@
 
 Footage is real motorsport footage. The website does not claim IMAX certification or native 4K video. Images, video, fonts, and poster fallbacks are served locally under the existing content-security policy.
 
-There is no welcome overlay or skip-intro control. Reduced-motion CSS displays the poster instead of the video. Playback uses native HTML autoplay with no visible pause control; hidden-tab pausing is browser-managed. Blocked autoplay retains the poster.
+The original welcome overlay and Skip intro control are restored using Java Vaadin and CSS. It ends after three seconds, once per HTTP session, and is hidden for reduced-motion preferences. Reduced-motion CSS displays the poster instead of the video. Playback uses native HTML autoplay with no visible pause control; hidden-tab pausing is browser-managed. Blocked autoplay retains the poster.
 
 ## Approved sign-in artwork (local asset pack)
 

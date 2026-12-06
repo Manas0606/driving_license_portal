@@ -15,6 +15,8 @@ Vaadin internally generates package.json, npm dependencies, TypeScript/Vite conf
 Java creates and saves a one-use PKCE/state/nonce transaction, performs the authorization redirect (including optional PAR), validates the callback and rotates the servlet session ID before redirecting to /userprofile. A Vaadin server poll completes the token exchange, validates ID token and UserInfo subject, stores consented profile and renders the dashboard. The existing reference branch's local Health Services UserInfo compatibility is retained: local loopback mode decodes a signed UserInfo JWT received directly over authenticated HTTPS without independently verifying its signature; shared deployments must use strict mode and configured trusted keys. No ID token or subject validation is bypassed. Set ESIGNET_USERINFO_MODE=strict to require independent signature verification on localhost too. Safe stage-specific diagnostics appear on the error screen and server logs; no token/key/PII logging.
 
 ## Assets
+The original cinematic Welcome to MOSIP Experience Center overlay is restored as a Java Vaadin component. It automatically fades out after three seconds, offers Skip intro, and appears once per HTTP session on the landing page (not on the callback or dashboard). Reduced-motion users bypass it via CSS.
+
 Original reference CSS, video, logos, locales and DriverProfileView retained. The optional approved racing-signin-loop.mp4 and racing-signin-poster.webp are not tracked in the reference branch; copy your existing approved local media pack into src/main/resources/META-INF/resources/media/ if needed. No replacement artwork is introduced. No pixel-identical or live eSignet claim is made without browser testing.
 
 ## Structure
