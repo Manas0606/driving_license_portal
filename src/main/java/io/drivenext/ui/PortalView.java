@@ -116,7 +116,6 @@ public class PortalView extends Div implements BeforeEnterObserver {
         Node steps=n("div","steps");String[][] values={{"shield","Verify your identity","Sign in and provide your consent."},{"card","Choose a service","Submit the relevant application and preferred date."},{"clock","Track your request","View temporary demonstration requests during your sign-in session."}};
         for(int i=0;i<values.length;i++){String[] v=values[i];steps.add(n("div","",n("span","",txt("span","","0"+(i+1)+" / "),IconArt.icon(v[0])),txt("h3","",t(v[1])),txt("p","",t(v[2]))));}
         content.add(n("section","section how",eyebrow(t("SIMPLE BY DESIGN")),heading("Three steps. A new direction."),steps).attr("id","how"));
-        getElement().executeJs("window.driveNextIntro(this)");
     }
     @ClientCallable public String activate(){
         if(!"landing".equals(screen)||prepared==null||!config.configured())throw new IllegalStateException("Start a new sign-in");

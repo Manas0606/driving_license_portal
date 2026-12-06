@@ -19,3 +19,9 @@ secrets/
 /.vaadin/
 /dev-bundle/
 /vite.config.js
+
+# Additional Vaadin tooling locks and generated configuration backups
+/.vaadin-node-tasks.lock
+/tsconfig.json.*.bak
+/frontend/index.html
+/src/main/bundles/

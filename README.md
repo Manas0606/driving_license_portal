@@ -1,6 +1,6 @@
 # DriveNext — Java / Vaadin Flow migration
 
-This separate branch migrates the portal from React and Express to Java 21, Spring Boot 3.5 and Vaadin Flow 24. The original cinematic branch is untouched. This is a migration candidate, not a verified release: Maven and browser testing must be completed before production use.
+This separate branch migrates the portal from React and Express to Java 21, Spring Boot 3.5 and Vaadin Flow 24. The original cinematic branch is untouched. The Java production build and 24 automated tests pass. Browser visual checks and live eSignet end-to-end verification remain separate manual checks.
 
 ## Local startup (Windows / IntelliJ)
 
@@ -38,3 +38,15 @@ The ID-token JWKS can differ from the full MOSIP OAuth JWKS. In strict mode the 
 
 ### Clean local development
 Vaadin's developer overlay and Copilot are disabled through application.properties. The existing development build remains available. The original CSS needed by the licence animation and tracker, the official eSignet browser adapter, translations, media, tests and Docker/CI files are intentionally retained. Maven generates target/ and Vaadin generates frontend build files and node_modules as necessary; these are not application source and are ignored by Git. Do not delete .env or secrets/.
+
+## Why a Java/Vaadin project still contains browser JavaScript
+
+The only maintained JavaScript source is `frontend/browser-bridge.js`. Vaadin loads it through `@JsModule` in `PortalView.java`; it connects the official eSignet SDK to Java callbacks, starts the authentication loading transition, controls video visibility/reduced-motion behavior and applies pointer-based card tilt. Removing it would break sign-in and visual effects. It contains no backend, application state store, React components or business validation. The obsolete welcome/skip-intro code and its CSS have been removed.
+
+`@NpmPackage` annotations declare the official MOSIP button and locally bundled fonts. Vaadin itself uses npm/Vite to build browser web components. CI's Node setup is build tooling required by Vaadin; the deployed application runs on Java alone. Generated `package.json`, lockfiles, `node_modules`, TypeScript declarations, Vite configuration and `frontend/generated` are ignored build output. Maven may recreate them; do not commit them or treat them as a second application.
+
+The old `mock-relying-party-service`, `mock-relying-party-ui`, Node tests, key-generation script, root `public`, React entry point and hand-written Vite application configuration are absent from this branch. Media, CSS, locale JSON and `profile-config.json` remain necessary resources. Use GitHub's **java-vaadin-migration** branch to review Java code; other branches intentionally preserve their original history.
+
+React integration is explicitly disabled in both the Vaadin Maven plugin (`reactEnable=false`) and runtime (`vaadin.react.enable=false`). The portal uses Java Flow routes and Vaadin Router; generated React integration dependencies are unnecessary for this Vaadin 24 project. See [Vaadin Maven configuration](https://vaadin.com/docs/latest/flow/configuration/maven).
+
+Cleanup validation: `mvn -B -ntp clean verify -Pproduction` passed with 24 tests and executable JAR packaging. The packaged JAR responded successfully at the homepage and health endpoint during an HTTP-only smoke check. No browser or preview was opened.

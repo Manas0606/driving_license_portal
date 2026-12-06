@@ -18,7 +18,7 @@
     </resources>
     <plugins>
     <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
-    <plugin><groupId>com.vaadin</groupId><artifactId>vaadin-maven-plugin</artifactId><version>${vaadin.version}</version><executions><execution><goals><goal>prepare-frontend</goal></goals></execution></executions></plugin>
+    <plugin><groupId>com.vaadin</groupId><artifactId>vaadin-maven-plugin</artifactId><version>${vaadin.version}</version><configuration><reactEnable>false</reactEnable></configuration><executions><execution><goals><goal>prepare-frontend</goal></goals></execution></executions></plugin>
   </plugins></build>
   <profiles><profile><id>production</id><properties><vaadin.productionMode>true</vaadin.productionMode></properties><build><plugins><plugin><groupId>com.vaadin</groupId><artifactId>vaadin-maven-plugin</artifactId><executions><execution><id>production-build</id><phase>compile</phase><goals><goal>build-frontend</goal></goals></execution></executions></plugin></plugins></build></profile></profiles>
 </project>
