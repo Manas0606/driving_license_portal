@@ -49,6 +49,8 @@ public class PortalView extends Div implements BeforeEnterObserver {
     private String language="en";
     private com.vaadin.flow.shared.Registration finishPoll;
     private String screen="landing";
+    private static final String INTRO_STORAGE_KEY="drivenext:welcome-intro:v3";
+    private boolean introChecked;
     private Node tracker;
     private HttpSession session(){return VaadinServletRequest.getCurrent().getSession();}
     public PortalView(EsignetConfig config,EsignetService esignet,ProfileService profiles,LicenceService licences,LanguageService languages,ObjectMapper mapper){
@@ -57,6 +59,8 @@ public class PortalView extends Div implements BeforeEnterObserver {
     }
     private String t(String key){return languages.text(language,key);}
     @Override public void beforeEnter(BeforeEnterEvent event){
+        // A callback/profile navigation must never replay the landing intro.
+        if(!event.getLocation().getPath().isEmpty())suppressWelcomeIntro();
         var s=session();Object lang=s.getAttribute("drive.lang");if(lang instanceof String value&&languages.languages().containsKey(value))language=value;
         if(event.getLocation().getQueryParameters().getParameters().containsKey("failed")){screen="error";renderError("Invalid or expired sign-in request. Please sign in again.");}
         else if(PortalSession.pending(s)){screen="loading";renderLoading();}
@@ -119,10 +123,27 @@ public class PortalView extends Div implements BeforeEnterObserver {
         showWelcomeIntro();
     }
     private void showWelcomeIntro(){
-        HttpSession s=session();
-        if(Boolean.TRUE.equals(s.getAttribute("drive.intro.seen")))return;
-        s.setAttribute("drive.intro.seen",true);
-        add(new WelcomeIntro());
+        if(introChecked)return;
+        introChecked=true;
+        // sessionStorage is scoped to the browser tab, unlike the HTTP session.
+        // The only browser expression here checks/sets this non-sensitive flag.
+        getElement().executeJs("""
+            try {
+                if (window.sessionStorage.getItem($0) === 'seen') return false;
+                window.sessionStorage.setItem($0, 'seen');
+                return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            } catch (e) { return false; }
+            """,INTRO_STORAGE_KEY).then(Boolean.class,show->{
+                if(Boolean.TRUE.equals(show)&&"landing".equals(screen)&&getUI().isPresent()){
+                    add(new WelcomeIntro());
+                }
+            });
+    }
+    private void suppressWelcomeIntro(){
+        introChecked=true;
+        getElement().executeJs("""
+            try { window.sessionStorage.setItem($0, 'seen'); } catch (e) {}
+            """,INTRO_STORAGE_KEY);
     }
     private void startSignIn(){
         try{
@@ -187,6 +208,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
     }
     private void renderError(String message){screen="error";Node content=shell(false,false,false);content.add(n("section","auth-progress",heading("Sign-in could not be completed"),txt("p","",t(message)).attr("role","alert"),link("primary",t("Return to sign-in"),"/")));}
     private void renderDashboard(Map<String,Object> profile){
+        suppressWelcomeIntro();
         Node content=shell(true,false,false);
         String name=Objects.toString(profile.getOrDefault("given_name",profile.getOrDefault("name",t("Resident"))));
         content.add(n("section","dashboard-top",eyebrow(t("YOUR DRIVER WORKSPACE")),n("h1","",txt("span","",t("Hello,")+" "),txt("span","gradient-text",name+".")),txt("p","",t("Manage your journey, one step at a time.")),n("span","identity-pill",IconArt.icon("shield"),txt("span","",t("Digital identity profile")))),
