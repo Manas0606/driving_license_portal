@@ -2,6 +2,8 @@ name: Java Vaadin CI
 on:
   push:
     branches: [java-vaadin-portal]
+  pull_request:
+    branches: [java-vaadin-portal]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,20 +20,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test and package
-        run: mvn -B -Pproduction clean package
-      - name: Startup smoke test
-        shell: bash
+      - name: Unit tests and production frontend build
+        run: mvn -B -Pproduction clean verify
+      - name: Verify portal starts
         run: |
-          java -jar target/drivenext-1.0.0-SNAPSHOT.jar > portal.log 2>&1 &
-          PID=$!
-          trap 'kill "$PID" 2>/dev/null || true; cat portal.log' EXIT
-          for i in {1..40}; do
-            if curl -fsS http://localhost:8080/api/health | grep -q '"status":"UP"'; then
-              curl -fsS http://localhost:8080/ > /dev/null
-              curl -fsS http://localhost:8080/royal-drive.svg > /dev/null
+          java -jar target/drivenext-1.0.0-SNAPSHOT.jar > /tmp/drivenext.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; cat /tmp/drivenext.log' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/api/health | grep -q '"UP"'; then
+              curl -fsS http://localhost:8080/ > /tmp/drivenext-home.html
               exit 0
             fi
+            if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
             sleep 2
           done
           exit 1

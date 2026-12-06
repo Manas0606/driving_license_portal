@@ -1,30 +1,21 @@
 # DriveNext — Java / Vaadin Flow
-Independent Java-only application source migration from the original React/Express portal. This is a demonstration, not an official licensing authority.
+This branch preserves the Java-managed UI, CSS, racing video, editorial imagery, driver profile, forms and translations from java-vaadin-migration. No custom browser JavaScript, React, TypeScript or eSignet browser SDK is used. The native Vaadin sign-in button redirects via the Java OIDC service. Fonts are resolved through Fontsource at Vaadin build time. Native HTML autoplay and CSS motion replace the custom video and pointer-tilt adapter; these effects are not identical to the removed script.
 
-## Run locally (Windows CMD)
-Install JDK 17 and Maven 3.9+, connect the authorized MOSIP WireGuard VPN, then:
-```cmd
-copy .env.example .env
-mkdir secrets
-```
-Place the registered RSA private JWK at secrets/client.jwk and configure .env (reuse existing credentials from your local checkout, never commit them). Register or retain http://localhost:8080/api/auth/callback.
+## Local startup (Windows CMD)
+Use JDK 17 (or later), Maven 3.9+, the existing .env and registered private JWK. For a new checkout copy .env.example to .env and configure your registered client and secrets. Connect the authorized MOSIP VPN. Do not commit credentials.
 ```cmd
 mvn clean test
 mvn spring-boot:run
 ```
-Open http://localhost:8080. Diagnostics: http://localhost:8080/api/health?probe=1.
-Production: mvn -Pproduction clean package, then java -jar target/drivenext-1.0.0-SNAPSHOT.jar. Docker: docker compose up --build.
-Vaadin generates its browser bundle; it may install Node/npm for frontend compilation. No custom JavaScript, React, JSX or TypeScript is maintained. CSS and SVG are declarative visual assets. Use a Java server rather than the previous static Vercel deployment.
+Open http://localhost:8080. The registered callback stays http://localhost:8080/api/auth/callback. Use that exact origin, not 127.0.0.1 unless separately registered. Health: /api/health. Build the deployment JAR with mvn -Pproduction clean package and run java -jar target/drivenext-1.0.0-SNAPSHOT.jar.
 
-## Architecture
-- ui: Java Vaadin components, six existing languages, profile, forms and application tracker.
-- auth: server-side eSignet OIDC authorization, PKCE, state, nonce, private_key_jwt, PAR, signed ID token verification, UserInfo JSON/JWT/JWE, subject check.
-- profile: configurable allowlisted claims with verified-claims support and address/photo rendering.
-- domain: validated demo application requests, max five per login.
-- Session: server-side identity and requests, 30-minute absolute profile expiry, local logout; provider logout is not performed.
-- Theme: original Design 07 car artwork converted to standalone SVG with CSS motion and responsive gold/black Vaadin theme. Not a pixel-identical React reproduction.
-- Login: native Java Vaadin button uses the existing logo and OIDC parameters rather than the JavaScript SDK; provider consent remains on eSignet.
-- Configure claims in config/profile-config.json. Existing locales are in src/main/resources/locales.
-- The original JS APIs were replaced by server-side Java methods; callback and health remain HTTP endpoints. Browser sessionStorage is no longer used.
+Vaadin internally generates package.json, npm dependencies, TypeScript/Vite configuration and its browser bundle. These are ignored generated tooling, not authored application logic. The build requires Maven Central and npm registry connectivity. CI builds with Maven and regenerates the dependency manifest; no frozen npm lock is enforced on this branch. The packaged application runs on Java.
 
-The provider must permit the existing client, claims, scopes, PKCE and exact callback. Signed UserInfo JWTs are verified against the configured issuer and audience; encrypted UserInfo requires the separate RSA decryption key. Live interoperability requires testing in the authorized demo environment. Use HTTPS and SESSION_COOKIE_SECURE=true when deploying outside localhost.
+## Authentication
+Java creates and saves a one-use PKCE/state/nonce transaction, performs the authorization redirect (including optional PAR), validates the callback and rotates the servlet session ID before redirecting to /userprofile. A Vaadin server poll completes the token exchange, validates ID token and UserInfo subject, stores consented profile and renders the dashboard. The existing reference branch's local Health Services UserInfo compatibility is retained: local loopback mode decodes a signed UserInfo JWT received directly over authenticated HTTPS without independently verifying its signature; shared deployments must use strict mode and configured trusted keys. No ID token or subject validation is bypassed. Set ESIGNET_USERINFO_MODE=strict to require independent signature verification on localhost too. Safe stage-specific diagnostics appear on the error screen and server logs; no token/key/PII logging.
+
+## Assets
+Original reference CSS, video, logos, locales and DriverProfileView retained. The optional approved racing-signin-loop.mp4 and racing-signin-poster.webp are not tracked in the reference branch; copy your existing approved local media pack into src/main/resources/META-INF/resources/media/ if needed. No replacement artwork is introduced. No pixel-identical or live eSignet claim is made without browser testing.
+
+## Structure
+Java code: io.drivenext config/controller/security/service/ui. Root profile-config.json remains the editable claim configuration. CSS, media and translations are under META-INF/resources; frontend/vaadin-overrides.css styles native components. All licence requests are temporary demo records.
