@@ -63,7 +63,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
         Node select=n("select","ml-language").attr("aria-label",t("Language"));
         languages.languages().forEach((code,label)->{Node option=txt("option","",label).attr("value",code);if(code.equals(language))option.attr("selected","selected");select.add(option);});
         select.getElement().addEventListener("change",event->{String lang=event.getEventData().getString("event.target.value");if(languages.languages().containsKey(lang)){language=lang;session().setAttribute("drive.lang",lang);if(!"loading".equals(screen))render();}}).addEventData("event.target.value");
-        select.setEnabled(!"loading".equals(screen));nav.add(select);
+        if("loading".equals(screen))select.attr("disabled","disabled");nav.add(select);
         if(logged)nav.add(button("ml-secondary ml-logout",t("Sign out"),()->{PortalSession.clear(session());session().invalidate();UI.getCurrent().getPage().setLocation("/");}));
         add(n("header","ml-header",brand,nav));
         Node main=n("main","ml-main");add(main);
@@ -96,7 +96,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
         Node main=shell(false);
         main.add(n("section","ml-hero",
             n("div","ml-hero-copy",kicker("MOSILAND / NEXT-GENERATION IDENTITY"),
-                n("h1","ml-headline",txt("span","","IDENTITY."),txt("span","ml-gradient","BEYOND"),txt("span","ml-outline","BOUNDARIES.")),
+                n("h1","ml-headline",txt("span","",t("IDENTITY.")),txt("span","ml-gradient",t("BEYOND")),txt("span","ml-outline",t("BOUNDARIES."))),
                 txt("p","ml-lead",t("Discover a new dimension of digital trust. Verify your identity through a secure, consent-driven gateway.")),
                 n("div","ml-actions",link("ml-primary",t("Verify your identity"),"#signin"),link("ml-secondary",t("Explore the gateway"),"#explore")),
                 n("div","ml-trust",IconArt.icon("shield"),txt("span","",t("Secure digital access")),txt("span","ml-trust-dot","✦"),IconArt.icon("lock"),txt("span","",t("Consent-based authentication")))),
