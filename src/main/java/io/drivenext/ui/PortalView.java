@@ -221,7 +221,17 @@ public class PortalView extends Div implements BeforeEnterObserver {
     private void refreshTracker(){
         if(!sessionValid())return;tracker.removeAll();tracker.add(IconArt.journey());
         var apps=PortalSession.applications(session());
-        if(apps.isEmpty()){tracker.add(n("div","empty",IconArt.icon("card"),txt("h3","",t("No applications yet")),txt("p","",t("Choose a service above to begin. Demo requests are cleared when your session ends."))));return;}
+        if(apps.isEmpty()){
+            tracker.add(n("div","empty empty-animated",
+                decorative("empty-orb empty-orb-1"),
+                decorative("empty-orb empty-orb-2"),
+                decorative("empty-road",n("i",""),n("i",""),n("i","")),
+                decorative("empty-sweep"),
+                n("div","empty-icon-wrap",IconArt.icon("card")),
+                txt("h3","",t("No applications yet")),
+                txt("p","",t("Choose a service above to begin. Demo requests are cleared when your session ends."))));
+            return;
+        }
         for(var a:apps){String title=LicenceService.SERVICES.stream().filter(s->s.id().equals(a.service())).map(LicenceService.Licence::title).findFirst().orElse(a.service());
             tracker.add(n("article","application-row",n("span","service-icon",IconArt.icon("card")),n("div","",txt("strong","",t(title)),txt("small","",t(a.category())+" · Ref "+a.id())),n("div","",txt("small","",t("Preferred date")),txt("strong","",a.appointment().toString())),txt("span","status",t(a.status()))));
         }
