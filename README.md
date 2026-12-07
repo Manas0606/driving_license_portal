@@ -1,6 +1,6 @@
-# Mosiland Citizen Services — Design 02
+# Mosiland Citizen Services — Design 03
 
-A cinematic interstellar citizen-services identity verification portal using Java 17 / Spring Boot / Vaadin Flow identity portal. The `mosiland-design-02` branch has its own design, identity dashboard and local SVG artwork. The existing eSignet authorization, callback, PKCE, nonce, token exchange, consented UserInfo, claim configuration, session management and Java sign-in component are retained. The driving licence application UI is deliberately not exposed here.
+A cinematic interstellar citizen-services identity verification portal using Java 17 / Spring Boot / Vaadin Flow identity portal. The `mosiland-design-03` branch has its own design, identity dashboard and local SVG artwork. The existing eSignet authorization, callback, PKCE, nonce, token exchange, consented UserInfo, claim configuration, session management and Java sign-in component are retained. The driving licence application UI is deliberately not exposed here.
 
 ## Local run
 Use the existing registered client configuration and keys in .env and secrets/. Keep the callback at http://localhost:8080/api/auth/callback and connect the authorized identity-provider network. Run:
@@ -20,3 +20,6 @@ The profile displays only data returned with consent. The authenticated-session 
 
 ## Design archive
 Design 01 is preserved on `mosiland-design-01` (commit 7ede305d9b5995cd593573e44055a2eb1d7bfc7e). Design 02 adds original shaded vector artwork, a layered planet/nebula, an alien ambassador, moving asteroid belt, starship, engine illumination and perspective depth. These are cinematic CSS/SVG simulations rather than photoreal rendered 3D or literal higher-dimensional graphics. Citizen services currently consists of authentication, consent and identity-profile review; no external services or eligibility determinations are added.
+
+## Design 03 cinematic sequence
+Five automatic eight-second chapters (40 seconds per loop): schematic eight-planet solar system, alien-piloted Earth orbit, asteroid/warp transit, ocean-world docking and energy transfer, and low-gravity researcher landing. Local SVG artwork and CSS animation; not photoreal video, actual 3D geometry, or scientifically scaled orbital mechanics. The animation never blocks sign-in. Reduced-motion users see a static solar system, and the post-consent loader uses the solar system only. Designs 01 and 02 remain on their own branches.

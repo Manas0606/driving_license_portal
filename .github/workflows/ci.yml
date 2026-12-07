@@ -1,9 +1,9 @@
 name: Mosiland Java Vaadin CI
 on:
   push:
-    branches: [mosiland-design-02]
+    branches: [mosiland-design-03]
   pull_request:
-    branches: [mosiland-design-02]
+    branches: [mosiland-design-03]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,7 +33,8 @@ jobs:
               curl -fsS http://localhost:8080/styles/mosiland.css | grep -q 'ml-planet-wrap'
               curl -fsS http://localhost:8080/media/mosiland-planet.svg > /tmp/mosiland-planet.svg
               curl -fsS http://localhost:8080/styles/mosiland-interstellar.css > /tmp/mosiland-interstellar.css
-              for asset in deep-space alien starship asteroid; do curl -fsS "http://localhost:8080/media/mosiland-$asset.svg" > "/tmp/mosiland-$asset.svg"; done
+              curl -fsS http://localhost:8080/styles/mosiland-cinematic-v3.css | grep -q 'cinemaChapter'
+              for asset in deep-space asteroid piloted-ship earth ocean-world fuel-station landing-world scientist; do curl -fsS "http://localhost:8080/media/mosiland-$asset.svg" > "/tmp/mosiland-$asset.svg"; done
               exit 0
             fi
             if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi

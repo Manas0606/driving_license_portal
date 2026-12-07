@@ -24,12 +24,13 @@ import static io.drivenext.ui.Node.*;
 @AnonymousAllowed
 @StyleSheet("/styles/mosiland.css")
 @StyleSheet("/styles/mosiland-interstellar.css")
+@StyleSheet("/styles/mosiland-cinematic-v3.css")
 @CssImport("./mosiland-vaadin.css")
 @NpmPackage(value="@fontsource/space-grotesk",version="5.3.0")
 @NpmPackage(value="@fontsource/barlow-condensed",version="5.3.0")
 public class PortalView extends Div implements BeforeEnterObserver {
     private static final Logger log=LoggerFactory.getLogger(PortalView.class);
-    private static final String INTRO_STORAGE_KEY="mosiland:welcome:design02";
+    private static final String INTRO_STORAGE_KEY="mosiland:welcome:design03";
     private final EsignetConfig config;
     private final EsignetService esignet;
     private final ProfileService profiles;
@@ -94,7 +95,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
                 txt("p","ml-lead",t("Verify your identity to access Mosiland citizen services. One secure sign-in, with your consent at the center.")),
                 n("div","ml-actions",link("ml-primary",t("Verify your identity"),"#signin"),link("ml-secondary",t("Explore the gateway"),"#explore")),
                 n("div","ml-trust",IconArt.icon("shield"),txt("span","",t("Secure digital access")),txt("span","ml-trust-dot","✦"),IconArt.icon("lock"),txt("span","",t("Consent-based authentication")))),
-            planet(),decorative("ml-hero-coordinates",txt("span","","M O S I L A N D / 0 2"),txt("span","","SCROLL TO DISCOVER ↓"))));
+            planet(),decorative("ml-hero-coordinates",txt("span","","M O S I L A N D / 0 3"),txt("span","","SCROLL TO DISCOVER ↓"))));
         main.add(n("div","ml-ribbon",txt("span","","DIGITAL TRUST"),txt("i","","✧"),txt("span","","IDENTITY WITHOUT BOUNDARIES"),txt("i","","✧"),txt("span","","YOUR DATA. YOUR CONSENT."),txt("i","","✧")).attr("aria-hidden","true"));
         main.add(accessPanel());
         main.add(n("section","ml-section",kicker("THE GATEWAY"),n("h2","ml-section-title",txt("span","",t("One identity.")),txt("span","ml-gradient",t("Infinite possibilities."))),
@@ -105,7 +106,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
                 feature("03","card","Identity profile","View the personal information returned with your consent."))).attr("id","explore"));
         main.add(n("section","ml-transmission",
             decorative("ml-transmission-planet",n("img","").attr("src","/media/mosiland-deep-space.svg").attr("alt","")),
-            decorative("ml-transmission-craft",n("img","").attr("src","/media/mosiland-starship.svg").attr("alt","")),
+            decorative("ml-transmission-craft",n("img","").attr("src","/media/mosiland-piloted-ship.svg").attr("alt","")),
             decorative("ml-transmission-orbit"),n("div","ml-transmission-copy",kicker("THE NEXT DIMENSION"),txt("h2","",t("Your identity. A world of possibilities.")),txt("p","",t("Connect to citizen services using your digital identity. You stay in control of the information you share.")),link("ml-primary",t("Enter the gateway"),"#signin"))));
         main.add(n("section","ml-section ml-process",kicker("HOW IT WORKS"),txt("h2","ml-section-title",t("Three steps to connect.")),
             n("div","ml-process-grid",
