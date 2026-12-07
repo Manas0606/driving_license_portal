@@ -1,9 +1,9 @@
-name: Java Vaadin CI
+name: Mosiland Java Vaadin CI
 on:
   push:
-    branches: [java-vaadin-portal]
+    branches: [mosiland-identity-portal]
   pull_request:
-    branches: [java-vaadin-portal]
+    branches: [mosiland-identity-portal]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,6 +30,8 @@ jobs:
           for i in $(seq 1 60); do
             if curl -fsS http://localhost:8080/api/health | grep -q '"UP"'; then
               curl -fsS http://localhost:8080/ > /tmp/drivenext-home.html
+              curl -fsS http://localhost:8080/styles/mosiland.css | grep -q 'ml-planet-wrap'
+              curl -fsS http://localhost:8080/media/mosiland-planet.svg > /tmp/mosiland-planet.svg
               exit 0
             fi
             if ! kill -0 "$pid" 2>/dev/null; then exit 1; fi
