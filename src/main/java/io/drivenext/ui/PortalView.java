@@ -94,7 +94,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
                 txt("p","ml-lead",t("Verify your identity to access Mosiland citizen services. One secure sign-in, with your consent at the center.")),
                 n("div","ml-actions",link("ml-primary",t("Verify your identity"),"#signin"),link("ml-secondary",t("Explore the gateway"),"#explore")),
                 n("div","ml-trust",IconArt.icon("shield"),txt("span","",t("Secure digital access")),txt("span","ml-trust-dot","✦"),IconArt.icon("lock"),txt("span","",t("Consent-based authentication")))),
-            planet(),decorative("ml-hero-coordinates",txt("span","","M O S I L A N D / 0 2"),txt("span","","SCROLL TO DISCOVER ↓"))));
+            planet(),decorative("ml-hero-coordinates",txt("span","","M O S I L A N D"),txt("span","","SCROLL TO DISCOVER ↓"))));
         main.add(n("div","ml-ribbon",txt("span","","DIGITAL TRUST"),txt("i","","✧"),txt("span","","IDENTITY WITHOUT BOUNDARIES"),txt("i","","✧"),txt("span","","YOUR DATA. YOUR CONSENT."),txt("i","","✧")).attr("aria-hidden","true"));
         main.add(accessPanel());
         main.add(n("section","ml-section",kicker("THE GATEWAY"),n("h2","ml-section-title",txt("span","",t("One identity.")),txt("span","ml-gradient",t("Infinite possibilities."))),

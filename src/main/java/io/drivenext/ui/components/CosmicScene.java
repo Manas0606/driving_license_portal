@@ -19,9 +19,9 @@ public final class CosmicScene extends Node {
             decorative("ml-alien",image("mosiland-alien.svg")),
             decorative("ml-space-spark ml-space-spark-one"),
             decorative("ml-space-spark ml-space-spark-two"),
-            decorative("ml-hud ml-hud-top",txt("span","","MOSILAND / 02"),txt("strong","","CITIZEN SERVICES"),decorative("ml-hud-bars",n("i",""),n("i",""),n("i",""),n("i",""),n("i",""))),
-            decorative("ml-hud ml-hud-bottom",txt("span","","INTERSTELLAR // IDENTITY"),txt("strong","","SECURE CONNECTION"),decorative("ml-hud-wave")),
-            decorative("ml-coordinate",txt("span","","M / 02"),txt("span","","✧")));
+            decorative("ml-hud ml-hud-top",txt("span","","MOSILAND"),txt("strong","","CITIZEN SERVICES"),decorative("ml-hud-bars",n("i",""),n("i",""),n("i",""),n("i",""),n("i",""))),
+            decorative("ml-hud ml-hud-bottom",txt("span","","IDENTITY"),txt("strong","","SECURE CONNECTION"),decorative("ml-hud-wave")),
+            decorative("ml-coordinate",txt("span","","✧")));
     }
     private static Node image(String name){
         return n("img","").attr("src","/media/"+name).attr("alt","").attr("draggable","false");
