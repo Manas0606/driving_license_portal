@@ -35,6 +35,7 @@ import static io.drivenext.ui.Node.*;
 @StyleSheet("/styles/racing.css")
 @StyleSheet("/styles/DriverProfile.css")
 @StyleSheet("/styles/RacingSignIn.css")
+@StyleSheet("/styles/cinematic-motion-v2.css")
 @CssImport("./vaadin-overrides.css")
 @NpmPackage(value="@fontsource/space-grotesk",version="5.3.0")
 @NpmPackage(value="@fontsource/barlow-condensed",version="5.3.0")
@@ -116,7 +117,7 @@ public class PortalView extends Div implements BeforeEnterObserver {
             mount.add(new EsignetSignInButton(t("Sign in with eSignet"),this::startSignIn));
         }else mount.setText(t("Secure sign-in is not configured on the server."));
         content.add(n("section","section",n("div","section-head",n("div","",eyebrow(t("Services").toUpperCase()),heading("Where are you headed?")),txt("p","",t("Everything you need for your next step."))),cards(s->UI.getCurrent().getPage().setLocation("#signin"))).attr("id","services"));
-        content.add(n("section","editorial-scene",n("img","").attr("src","/media/automotive.jpg").attr("alt","Performance car").attr("loading","lazy"),decorative("editorial-shade"),n("div","editorial-copy",txt("span","eyebrow","DESIGNED FOR WHAT COMES NEXT"),n("h2","",txt("span","","MORE THAN"),n("br",""),txt("span","","A LICENCE."),n("br",""),txt("em","","A NEW HORIZON.")),txt("p","","One verified identity. An open world of possibilities."),link("primary","Start your journey","#signin")),n("div","editorial-stamp",txt("span","","DRIVE"),n("br",""),txt("span","","WHAT’S"),n("br",""),txt("span","","NEXT."))));
+        content.add(n("section","editorial-scene",n("img","").attr("src","/media/automotive.jpg").attr("alt","Performance car").attr("loading","lazy"),decorative("editorial-shade"),decorative("editorial-speed-lines",n("i",""),n("i",""),n("i","")),n("div","editorial-copy",txt("span","eyebrow","DESIGNED FOR WHAT COMES NEXT"),n("h2","",txt("span","","MORE THAN"),n("br",""),txt("span","","A LICENCE."),n("br",""),txt("em","","A NEW HORIZON.")),txt("p","","One verified identity. An open world of possibilities."),link("primary","Start your journey","#signin")),n("div","editorial-stamp",txt("span","","DRIVE"),n("br",""),txt("span","","WHAT’S"),n("br",""),txt("span","","NEXT."))));
         Node steps=n("div","steps");String[][] values={{"shield","Verify your identity","Sign in and provide your consent."},{"card","Choose a service","Submit the relevant application and preferred date."},{"clock","Track your request","View temporary demonstration requests during your sign-in session."}};
         for(int i=0;i<values.length;i++){String[] v=values[i];steps.add(n("div","",n("span","",txt("span","","0"+(i+1)+" / "),IconArt.icon(v[0])),txt("h3","",t(v[1])),txt("p","",t(v[2]))));}
         content.add(n("section","section how",eyebrow(t("SIMPLE BY DESIGN")),heading("Three steps. A new direction."),steps).attr("id","how"));
@@ -225,9 +226,10 @@ public class PortalView extends Div implements BeforeEnterObserver {
             tracker.add(n("div","empty empty-animated",
                 decorative("empty-orb empty-orb-1"),
                 decorative("empty-orb empty-orb-2"),
-                decorative("empty-road",n("i",""),n("i",""),n("i","")),
+                decorative("empty-road",n("i",""),n("i",""),n("i",""),
+                    decorative("empty-road-car",IconArt.icon("road"))),
                 decorative("empty-sweep"),
-                n("div","empty-icon-wrap",IconArt.icon("card")),
+                n("div","empty-icon-wrap",decorative("empty-ring"),decorative("empty-ring empty-ring-outer"),IconArt.icon("card")),
                 txt("h3","",t("No applications yet")),
                 txt("p","",t("Choose a service above to begin. Demo requests are cleared when your session ends."))));
             return;
