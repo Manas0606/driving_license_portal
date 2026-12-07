@@ -1,0 +1,52 @@
+/* Full viewport background, independent of layout or scroll position. */
+#mosiland .ml-page-background{position:fixed;inset:0;width:100%;height:100%;min-height:0;max-width:none;margin:0;aspect-ratio:auto;overflow:hidden;isolation:isolate;z-index:-3;border:0;border-radius:0;box-shadow:none;background:#030510;pointer-events:none;transform:none}
+.ml-page-background .cinema-frame,.ml-page-background .cinema-crosshair,.ml-page-background .cinema-caption,.ml-page-background .cinema-timeline{display:none}
+.ml-page-background .cinema-chapter{background-size:cover}
+.ml-page-background .solar-system{inset:0 max(0px,calc((100vw - 100vh)/2)) 0}
+.ml-page-background .cinema-earth{width:min(64vw,76vh);height:auto;left:calc(63% - min(32vw,38vh));top:calc(50% - min(32vw,38vh))}
+.ml-page-background .earth-orbit-path{left:25%;width:72%;top:18%;height:64%}
+.ml-page-background .earth-orbiting-ship{width:min(25vw,45vh);offset-path:ellipse(32% 30% at 62% 50%)}
+.ml-page-background .cinema-warp-ship{width:min(45vw,75vh);left:40%;top:26%}
+.ml-page-background .cinema-fuel-station{width:min(56vw,100vh);left:auto;right:8%;bottom:2%}
+.ml-page-background .cinema-docking-ship{width:min(30vw,55vh);left:48%;top:12%}
+.ml-page-background .cinema-fuel-meter{display:none}
+.ml-page-background .cinema-landing-ship{width:min(36vw,60vh);left:46%;top:15%}
+.ml-page-background .cinema-scientist{width:min(8vw,14vh);bottom:12%}.ml-page-background .cinema-scientist-one{left:49%}.ml-page-background .cinema-scientist-two{left:64%}
+.ml-page-background .cinema-gateway{width:min(18vw,32vh);right:8%;bottom:12%}
+.ml-page-background .ml-webgl{position:absolute;inset:0;display:block;z-index:11;pointer-events:none;opacity:0;transition:opacity .6s}
+.ml-page-background .ml-webgl canvas{display:block;width:100%;height:100%}
+.ml-page-background .ml-webgl[data-ready]{opacity:1}
+.ml-page-background:has(.ml-webgl[data-ready]) .cinema-chapter{visibility:hidden;animation:none}
+.ml-page-background-quiet .cinema-chapter{animation:none!important;display:none}.ml-page-background-quiet .cinema-solar{display:block;opacity:1}
+#mosiland .ml-page-background::after{content:"";position:absolute;inset:0;z-index:15;background:linear-gradient(90deg,#030511e8 0%,#030511bb 28%,#03051140 60%,#03051116 100%),linear-gradient(0deg,#03051180,transparent 40%,#03051126);pointer-events:none}
+#mosiland .ml-page-background-quiet::after{background:#040817d9}
+#mosiland .ml-main{position:relative;z-index:1;max-width:none}
+#mosiland .ml-header{max-width:none;background:linear-gradient(90deg,#060a19e0,#090e20a8);backdrop-filter:blur(13px)}
+#mosiland .ml-hero{display:flex;align-items:center;min-height:calc(100svh - 92px);padding:60px clamp(20px,6vw,100px) 85px;background:transparent;overflow:visible;isolation:auto}
+#mosiland .ml-hero::before{display:none}
+#mosiland .ml-hero-copy{width:min(100%,790px);max-width:790px}
+#mosiland .ml-headline{font-size:clamp(64px,7.1vw,118px);line-height:.88;letter-spacing:-.018em}
+#mosiland .ml-headline .ml-outline{-webkit-text-stroke:1.5px #d8f7ff;color:#d7e9ff0d!important;text-shadow:0 0 28px #83d9ff55}
+#mosiland:not([lang=en]) .ml-headline{font-size:clamp(38px,5vw,85px);line-height:1.08}
+#mosiland .ml-hero-coordinates{z-index:1}
+#mosiland .ml-section{background:transparent}
+#mosiland .ml-feature{background:linear-gradient(140deg,#192b43e8,#0d1326e8);backdrop-filter:blur(12px);border-color:#b0d8ff55;box-shadow:0 16px 46px #02050d88,inset 0 1px #d7faff22;transform-style:preserve-3d}
+#mosiland .ml-feature-icon{transform:translateZ(22px) rotate(-6deg)}
+#mosiland .ml-access{background:linear-gradient(125deg,#112a41ec,#0a1229e6,#2b1e45e8);backdrop-filter:blur(18px);box-shadow:0 22px 70px #0009,0 0 45px #5cb9ff28,inset 0 1px #c8faff4d}
+#mosiland .ml-transmission{background:linear-gradient(90deg,#071024bb,#07102426);min-height:560px;backdrop-filter:blur(2px)}
+#mosiland .ml-transmission::after{display:none}
+#mosiland .ml-transmission-copy{max-width:760px}
+#mosiland .ml-loading{display:flex;align-items:center;justify-content:center;min-height:calc(100svh - 155px)}
+#mosiland .ml-loading-card{width:min(100%,610px);backdrop-filter:blur(14px)}
+#mosiland .ml-identity{backdrop-filter:blur(15px)}
+#mosiland .ml-footer{background:#060b18c9;backdrop-filter:blur(10px)}
+@media(max-width:760px){
+ #mosiland .ml-page-background::after{background:linear-gradient(90deg,#030511c9,#03051160),linear-gradient(0deg,#030511c0,transparent)}
+ #mosiland .ml-page-background-quiet::after{background:#040817e6}
+ #mosiland .ml-hero{min-height:calc(100svh - 85px);padding:55px 5% 75px}
+ #mosiland .ml-headline{font-size:clamp(58px,12vw,95px)}
+ #mosiland:not([lang=en]) .ml-headline{font-size:clamp(36px,8vw,65px)}
+ #mosiland .ml-transmission{min-height:430px}
+ #mosiland .ml-feature,#mosiland .ml-feature:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){#mosiland .ml-webgl{display:none}#mosiland .ml-feature,#mosiland .ml-feature:hover{transform:none}}

@@ -34,6 +34,7 @@ jobs:
               curl -fsS http://localhost:8080/media/mosiland-planet.svg > /tmp/mosiland-planet.svg
               curl -fsS http://localhost:8080/styles/mosiland-interstellar.css > /tmp/mosiland-interstellar.css
               curl -fsS http://localhost:8080/styles/mosiland-cinematic-v3.css | grep -q 'cinemaChapter'
+              curl -fsS http://localhost:8080/styles/mosiland-fullscreen-v3.css | grep -q 'ml-page-background'
               for asset in deep-space asteroid piloted-ship earth ocean-world fuel-station landing-world scientist; do curl -fsS "http://localhost:8080/media/mosiland-$asset.svg" > "/tmp/mosiland-$asset.svg"; done
               exit 0
             fi
