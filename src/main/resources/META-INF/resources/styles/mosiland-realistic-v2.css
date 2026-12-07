@@ -1,0 +1,32 @@
+/* Design 02 — continuous orbital atmosphere, not a chapter sequence. */
+#mosiland .ml-orbital-background{position:fixed;inset:0;width:100%;height:100%;min-height:0;max-width:none;aspect-ratio:auto;margin:0;z-index:-3;overflow:hidden;pointer-events:none;isolation:isolate;perspective:none}
+.ml-orbital-background .ml-space-depth{inset:-8%;mask-image:none;opacity:.85}
+.ml-orbital-background .ml-deep-planet{inset:1% 1% 10% 35%}
+.ml-orbital-background .ml-alien{width:min(34vw,61vh);right:1%;bottom:-5%}
+.ml-orbital-background .ml-starship{left:48%;bottom:12%;width:min(30vw,53vh)}
+.ml-orbital-background .ml-asteroid-one{width:10%;right:6%}.ml-orbital-background .ml-asteroid-two{width:8%;left:44%}.ml-orbital-background .ml-asteroid-three{width:4%;left:65%}
+.ml-orbital-background .ml-orbit,.ml-orbital-background .ml-hud,.ml-orbital-background .ml-coordinate{display:none}
+.ml-orbital-renderer{position:absolute;inset:0;display:block;z-index:10;opacity:0;transition:opacity 1.2s;pointer-events:none}
+.ml-orbital-renderer[data-ready]{opacity:1}
+.ml-orbital-renderer canvas{display:block;width:100%;height:100%}
+.ml-orbital-background:has(.ml-orbital-renderer[data-ready])>.ml-deep-planet,.ml-orbital-background:has(.ml-orbital-renderer[data-ready])>.ml-alien,.ml-orbital-background:has(.ml-orbital-renderer[data-ready])>.ml-starship,.ml-orbital-background:has(.ml-orbital-renderer[data-ready])>.ml-asteroid,.ml-orbital-background:has(.ml-orbital-renderer[data-ready])>.ml-space-spark{visibility:hidden;animation:none}
+#mosiland .ml-orbital-background::after{content:"";position:absolute;inset:0;z-index:12;pointer-events:none;background:linear-gradient(90deg,#030511ed 0%,#030511c9 23%,#0305115c 48%,#03051112 72%),linear-gradient(0deg,#03051166,transparent 40%,#03051122)}
+#mosiland .ml-main{position:relative;z-index:1;max-width:none}
+#mosiland .ml-header{max-width:none;background:linear-gradient(90deg,#080e1de8,#0a1425ae);backdrop-filter:blur(15px)}
+#mosiland .ml-hero{display:flex;align-items:center;min-height:calc(100svh - 94px);padding:55px clamp(24px,6vw,100px) 85px;background:transparent;overflow:visible;isolation:auto}
+#mosiland .ml-hero::before{display:none}
+#mosiland .ml-hero-copy{width:min(100%,740px);max-width:740px}
+#mosiland .ml-headline{font-size:clamp(65px,7.1vw,116px);line-height:.88;letter-spacing:-.018em;text-shadow:0 10px 35px #02040b}
+#mosiland .ml-outline{-webkit-text-stroke:1.4px #d6f5ff;text-shadow:0 0 20px #91e7ff50}
+#mosiland:not([lang=en]) .ml-headline{font-size:clamp(37px,5vw,83px);line-height:1.08}
+#mosiland .ml-access{backdrop-filter:blur(20px);box-shadow:0 30px 90px #01040bd9,inset 0 1px #e1faff4d,0 0 50px #6edbff20}
+#mosiland .ml-feature{background:linear-gradient(135deg,#263d55eb,#10182ce8 65%);backdrop-filter:blur(14px);border-color:#9bcaff66;box-shadow:0 12px 0 -6px #122238,0 30px 60px #02050b99,inset 0 1px #d8faff30;transform-style:preserve-3d}
+#mosiland .ml-feature-icon{transform:translateZ(20px) rotate(-6deg);box-shadow:0 0 25px #82e6ff44,inset 0 1px #edffff55}
+#mosiland .ml-transmission{background:linear-gradient(90deg,#080e25dc,#080e2540);backdrop-filter:blur(2px)}
+#mosiland .ml-transmission::after{display:none}
+#mosiland .ml-identity{box-shadow:0 26px 75px #000a,0 0 55px #77d6ff35,inset 0 1px #bdfaff35;backdrop-filter:blur(16px)}
+#mosiland .ml-data-tile{background:linear-gradient(145deg,#213b54e8,#0d192de8);box-shadow:0 8px 18px #0004,inset 0 1px #d8faff20;transition:transform .25s,border-color .25s}
+#mosiland .ml-data-tile:hover{transform:translateY(-3px);border-color:#a4f4ff}
+#mosiland .ml-footer{background:#060b19db;backdrop-filter:blur(12px)}
+@media(max-width:760px){#mosiland .ml-hero{min-height:calc(100svh - 85px);padding:55px 5% 75px}#mosiland .ml-headline{font-size:clamp(58px,12vw,95px)}#mosiland:not([lang=en]) .ml-headline{font-size:clamp(36px,8vw,65px)}#mosiland .ml-orbital-background::after{background:linear-gradient(90deg,#030511bd,#03051150),linear-gradient(0deg,#030511b0,transparent)}#mosiland .ml-feature,#mosiland .ml-feature:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.ml-orbital-renderer{display:none}#mosiland .ml-feature,#mosiland .ml-feature:hover,#mosiland .ml-data-tile:hover{transform:none}}
